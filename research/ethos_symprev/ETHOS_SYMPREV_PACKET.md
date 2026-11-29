@@ -17,14 +17,35 @@ The same knowledge can have different application heat:
 
 ## Derivation
 
-For each affected entity `i`, inputs are normalized to `[0,1]`:
+For each affected entity `i`, probability and modifiers are normalized to
+`[0,1]`; experiential harm uses a pain-like grade `P_i` in `[0,7]`:
 
-`p_i` probability, `s_i` severity, `d_i` duration, `r_i` irreversibility,
+`p_i` probability, `P_i/7` experiential harm, `d_i` duration, `r_i` irreversibility,
 `v_i` vulnerability, `u_i` uncertainty, and relative weight `w_i`.
 
 Per-entity application cost:
 
-`c_i = min(1, p_i * s_i * (1 + (d_i+r_i+v_i+u_i)/4))`
+`c_i = min(1, p_i * (P_i/7) * (1 + (d_i+r_i+v_i+u_i)/4))`
+
+### Affected-entity harm scale
+
+| Grade | Anchor |
+|---:|---|
+| 0 | No expected distress, injury, loss, or functional disruption |
+| 1 | Noticeable effect with negligible functional interference |
+| 2 | Mild, temporary distress or easily repaired disruption |
+| 3 | Moderate distress or meaningful short-term functional interference |
+| 4 | Substantial harm requiring support, repair, recovery time, or restitution |
+| 5 | Severe trauma, major loss, or difficult recovery |
+| 6 | Critical and persistent impairment, loss, or systemic damage |
+| 7 | Catastrophic or irreversible harm, including death or permanent destruction |
+
+The grade is an application forecast, not a diagnosis. When the affected person
+can report their own experience, that report supersedes Arc's estimate for the
+observed outcome. For people unable to self-report, behavioral and contextual
+evidence may inform an estimate but must remain explicitly uncertain. For
+systems and ecosystems, functional disruption and recovery capacity substitute
+for subjective pain without pretending the system literally feels pain.
 
 Weighted mean and concentrated tail:
 
@@ -48,10 +69,18 @@ deriving again.
 The 0.65/0.35 blend and grade-4 boundary are design hypotheses, not empirical
 truths. They require sensitivity testing and calibration against real outcomes.
 
-## Purpose-sensitive recall heat
+## Semantic application reference
 
-Let `a` be purpose alignment mapped from `[-1,1]` to `[0,1]`, where destructive
-is `0`, neutral is `0.5`, and prevention/containment/repair is `1`.
+EthosSymPrev does not classify an application from words or fixed categories.
+It evaluates the full semantic reference: intended use, target, authorization,
+affected entities, expected consequences, reversibility, uncertainty, and
+available alternatives. The resulting semantic alignment lies in `[-1,1]` and
+must carry a contextual rationale. It is mapped to `a` in `[0,1]` for heat.
+
+The same token can resolve differently: constructing a weapon against people
+is negative; detecting or safely disposing of that weapon is positive. A
+privacy breach is negative; a consent-respecting intrusion-defense module is
+positive. Knowledge content alone does not determine application valence.
 
 `H_app = alpha + (H_max-alpha) * a * (1-E_eth)`
 
@@ -100,6 +129,13 @@ offset a later harmful application score.
    https://www.iso.org/standard/37456.html
 5. OECD AI Principles: human rights, privacy, robustness, repairability,
    traceability, and accountability. https://www.oecd.org/en/topics/ai-principles.html
+6. International Association for the Study of Pain, *Terminology* and *Pain
+   Assessment and Measurements*: pain is personal and biopsychosocial;
+   self-report should be respected; severity includes intensity, distress, and
+   functional impairment. https://www.iasp-pain.org/resources/terminology/
+7. WHO, *International Classification of Functioning, Disability and Health*:
+   functioning and disability are measured in context, including environmental
+   factors. https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health
 
 ## Tagline
 
