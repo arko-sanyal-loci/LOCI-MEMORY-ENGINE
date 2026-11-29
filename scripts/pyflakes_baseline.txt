@@ -1,0 +1,13 @@
+loci_engine/ethics.py: 'loci_engine.heat.decay' imported but unused
+loci_engine/ethical_core.py: 'loci_engine.heat.MEMORY_CLASSES' imported but unused
+loci_engine/ethical_core.py: 'loci_engine.heat.MemoryClass' imported but unused
+loci_engine/mcp_server.py: 'loci_engine.agent_hub.broadcast' imported but unused
+loci_engine/mcp_server.py: 'loci_engine.agent_hub.request_help' imported but unused
+loci_engine/mcp_server.py: 'loci_engine.session_continuity.compute_ldce_tiers' imported but unused
+loci_engine/mcp_server.py: 'loci_engine.patience_protocol.detect_trajectory' imported but unused
+loci_engine/session_continuity.py: 'loci_engine.storage.DB_PATH' imported but unused
+loci_engine/session_continuity.py: local variable '_kernel_snap' is assigned to but never used
+loci_engine/feedback_platform.py: 'loci_engine.glassbox.glassbox_recall' imported but unused
+loci_engine/agent_hub.py: 'loci_engine.glassbox.glassbox_recall' imported but unused
+loci_engine/sovereign_bridge.py: 'loci_engine.session_continuity.record_recall' imported but unused
+loci_engine/sovereign_bridge.py: 'loci_engine.session_continuity.compute_prs' imported but unused

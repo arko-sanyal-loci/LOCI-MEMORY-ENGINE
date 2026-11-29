@@ -25,6 +25,7 @@ glassbox_ledger.jsonl*
 feedback_ledger.jsonl*
 agent_registry.json
 .venv/
+*.egg-info/
 
 # Real node addresses (template: config/nodes.env.example)
 config/nodes.env

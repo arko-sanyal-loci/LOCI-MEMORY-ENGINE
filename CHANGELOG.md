@@ -5,10 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [Unreleased] — 2026-11-19
+## [Unreleased]
 
 ### Added
 
+- **Push workflow (2026-11-29)** — Contributor instructions, organization and
+  naming conventions, dependency checklist, pull request template, visual
+  Markdown/PDF laptop guide, and push summary email template. CI now runs on
+  every branch push and pull request to `main`, checks new pyflakes diagnostics,
+  and verifies the committed PDF matches its source.
 - **`loci_engine/vectors.py`** — Ported from the September engine. `VectorStore`
   wraps sqlite-vec + FTS5 with RRF(k=60) hybrid retrieval; chunk heat is
   persisted and reinforced on every retrieval; `decay()` and `reinforce()`
@@ -56,6 +61,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Ethical allocation (2026-11-29)** — The B7 resolver now rejects invalid or
+  non-finite inputs and treats an omitted resource request as zero, preserving
+  the stated capacity and reserve invariants. The engine manifest is now
+  regenerated to match that change.
 - **`loci_engine/heat.py`** — `TIER_HOT_BOUNDARY = VRAM_ADMISSION_THRESHOLD = 0.7000`.
   The old 0.80 cutoff was never read by running code; this unifies the two
   constants and removes the silent split. See
