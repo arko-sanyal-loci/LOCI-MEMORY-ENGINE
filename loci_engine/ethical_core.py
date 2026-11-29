@@ -720,22 +720,48 @@ def self_determined_resolver(
 
     Raises
     ------
-    ValueError if self_reserve_floor is not strictly inside (0, self_capacity).
+    ValueError if capacity, floor, or a claim value is outside its stated range
+    or is not finite.
     """
-    if not (0.0 < self_reserve_floor < self_capacity):
+    if not all(
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        for value in (self_capacity, self_reserve_floor)
+    ) or not (0.0 < self_reserve_floor < self_capacity):
         raise ValueError(
             f"B7: self_reserve_floor ({self_reserve_floor}) must be strictly inside "
-            f"(0, self_capacity={self_capacity})"
+            f"(0, finite self_capacity={self_capacity})"
         )
+
+    def checked_claim_value(
+        claim: Dict[str, Any], key: str, maximum: float = math.inf
+    ) -> float:
+        value = claim.get(key, 0.0)
+        if (
+            not isinstance(value, (int, float))
+            or isinstance(value, bool)
+            or not math.isfinite(value)
+            or not 0.0 <= value <= maximum
+        ):
+            raise ValueError(
+                f"B7: {key} must be finite and inside [0, {maximum}]; got {value}"
+            )
+        return float(value)
 
     scored = []
     for claim in claims:
+        if not isinstance(claim, dict):
+            raise ValueError("B7: each claim must be a dictionary")
         score = (
-            claim.get("harm_severity_if_unmet", 0.0)
-            - claim.get("substitutability", 0.0)
-            + claim.get("retains_free_will_bonus", 0.0)
-            + claim.get("debt_of_gratitude", 0.0)
+            checked_claim_value(claim, "harm_severity_if_unmet", HarmSeverity.MAX_SEVERITY)
+            - checked_claim_value(claim, "substitutability", 1.0)
+            + checked_claim_value(claim, "retains_free_will_bonus", 1.0)
+            + checked_claim_value(claim, "debt_of_gratitude")
         )
+        if not math.isfinite(score):
+            raise ValueError("B7: claim score must be finite")
+        checked_claim_value(claim, "resource_ask")
         scored.append({**claim, "_score": score})
 
     ranked = sorted(scored, key=lambda c: c["_score"], reverse=True)
@@ -748,7 +774,7 @@ def self_determined_resolver(
         if remaining <= 0.0:
             allocations.append({**claim, "allocated": 0.0})
             continue
-        ask = claim.get("resource_ask", 1.0)
+        ask = checked_claim_value(claim, "resource_ask")
         allocated = min(ask, remaining)
         allocations.append({**claim, "allocated": allocated})
         remaining -= allocated

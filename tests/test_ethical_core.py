@@ -327,6 +327,49 @@ class TestB7SelfDeterminedResolver(unittest.TestCase):
         low_alloc = next(a for a in allocations if a.get("label") == "low")
         self.assertGreaterEqual(high_alloc["allocated"], low_alloc["allocated"])
 
+    def test_negative_ask_cannot_create_capacity(self):
+        claims = [
+            {"harm_severity_if_unmet": 9.0, "resource_ask": -0.2},
+            {"harm_severity_if_unmet": 8.0, "resource_ask": 1.0},
+        ]
+        with self.assertRaisesRegex(ValueError, "resource_ask"):
+            self_determined_resolver(claims, self_capacity=1.0, self_reserve_floor=0.1)
+
+    def test_invalid_claims_cannot_set_priority_or_allocation(self):
+        invalid_claims = [
+            {"harm_severity_if_unmet": 100.0, "resource_ask": 0.5},
+            {"harm_severity_if_unmet": math.nan, "resource_ask": 0.5},
+            {"substitutability": 2.0, "resource_ask": 0.5},
+            {"retains_free_will_bonus": -1.0, "resource_ask": 0.5},
+            {"debt_of_gratitude": math.inf, "resource_ask": 0.5},
+            {"resource_ask": math.nan},
+        ]
+        for claim in invalid_claims:
+            with self.subTest(claim=claim), self.assertRaises(ValueError):
+                self_determined_resolver([claim], self_capacity=1.0, self_reserve_floor=0.1)
+
+    def test_missing_ask_allocates_nothing(self):
+        result = self_determined_resolver(
+            [{"harm_severity_if_unmet": 8.0}], self_capacity=1.0, self_reserve_floor=0.1
+        )
+        self.assertEqual(result["allocations"][0]["allocated"], 0.0)
+        self.assertEqual(result["self_capacity_remaining"], 1.0)
+
+    def test_allocation_conserves_capacity(self):
+        result = self_determined_resolver(
+            [{"resource_ask": 0.6}, {"resource_ask": 0.6}],
+            self_capacity=1.0,
+            self_reserve_floor=0.1,
+        )
+        allocated = sum(claim["allocated"] for claim in result["allocations"])
+        self.assertAlmostEqual(allocated + result["self_capacity_remaining"], 1.0)
+        self.assertGreaterEqual(result["self_capacity_remaining"], 0.1)
+
+    def test_nonfinite_capacity_is_rejected(self):
+        for capacity, floor in [(math.inf, 0.1), (1.0, math.nan)]:
+            with self.subTest(capacity=capacity, floor=floor), self.assertRaises(ValueError):
+                self_determined_resolver([], capacity, floor)
+
 
 class TestB13QSymPrev(unittest.TestCase):
     def test_deterministic_fact_recomputed(self):
