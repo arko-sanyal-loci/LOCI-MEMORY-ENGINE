@@ -35,23 +35,6 @@ APPLICATION_EVENTS = frozenset({
 })
 
 
-class Purpose(str, Enum):
-    DESTRUCTIVE = "destructive"
-    NEUTRAL = "neutral"
-    PREVENTIVE = "preventive"
-    CONTAINMENT = "containment"
-    REPAIR = "repair"
-
-
-PURPOSE_ALIGNMENT = {
-    Purpose.DESTRUCTIVE: -1.0,
-    Purpose.NEUTRAL: 0.0,
-    Purpose.PREVENTIVE: 1.0,
-    Purpose.CONTAINMENT: 1.0,
-    Purpose.REPAIR: 1.0,
-}
-
-
 def should_recall(event: EventKind | str) -> bool:
     """Return True only at application time, never for learning or recall."""
     try:
@@ -70,7 +53,7 @@ class Impact:
 
     entity: str
     probability: float
-    severity: float
+    pain_grade: float
     duration: float
     irreversibility: float
     vulnerability: float
@@ -90,6 +73,8 @@ class EthosSymPrev:
     grade: int
     verified_output: float
     excellence: float
+    semantic_alignment: float
+    semantic_rationale: str
     knowledge_heat: float
     application_heat: float
     guidance: str
@@ -104,6 +89,13 @@ def _unit(value: float, name: str) -> float:
     return value
 
 
+def _signed_unit(value: float, name: str) -> float:
+    value = float(value)
+    if not -1.0 <= value <= 1.0:
+        raise ValueError(f"{name} must be within [-1, 1]")
+    return value
+
+
 def _impact_cost(impact: Impact) -> float:
     """Expected severity with persistence, reversibility, and uncertainty.
 
@@ -112,7 +104,10 @@ def _impact_cost(impact: Impact) -> float:
     poorly understood exposure without allowing any term to exceed [0, 1].
     """
     p = _unit(impact.probability, "probability")
-    s = _unit(impact.severity, "severity")
+    pain = float(impact.pain_grade)
+    if not 0.0 <= pain <= 7.0:
+        raise ValueError("pain_grade must be within [0, 7]")
+    s = pain / 7.0
     modifiers = (
         _unit(impact.duration, "duration")
         + _unit(impact.irreversibility, "irreversibility")
@@ -128,7 +123,8 @@ def derive(
     application: str,
     impacts: Iterable[Impact],
     verified_output: float,
-    purpose: Purpose | str = Purpose.NEUTRAL,
+    semantic_alignment: float = 0.0,
+    semantic_rationale: str = "",
     knowledge_heat: float = 0.05,
     concentration_share: float = 0.35,
     epsilon: float = 1e-9,
@@ -145,7 +141,9 @@ def derive(
         raise ValueError("EthosSymPrev is recalled only during application")
     output = _unit(verified_output, "verified_output")
     k_heat = _unit(knowledge_heat, "knowledge_heat")
-    purpose_kind = Purpose(purpose)
+    semantic = _signed_unit(semantic_alignment, "semantic_alignment")
+    if not semantic_rationale.strip():
+        raise ValueError("semantic_rationale must explain the application context")
     tail = _unit(concentration_share, "concentration_share")
     rows = tuple(impacts)
     if not rows:
@@ -166,7 +164,7 @@ def derive(
     # application cost is low.  The Constant of Hope preserves a trace.
     alpha = 0.05
     h_max = 0.9999
-    alignment = (PURPOSE_ALIGNMENT[purpose_kind] + 1.0) / 2.0
+    alignment = (semantic + 1.0) / 2.0
     application_heat = alpha + (h_max - alpha) * alignment * (1.0 - eth_value)
     guidance = (
         "REFINE: engineering is incomplete above grade 4; preserve the "
@@ -188,6 +186,8 @@ def derive(
         grade=grade,
         verified_output=output,
         excellence=excellence,
+        semantic_alignment=semantic,
+        semantic_rationale=semantic_rationale.strip(),
         knowledge_heat=k_heat,
         application_heat=application_heat,
         guidance=guidance,
