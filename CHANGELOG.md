@@ -61,6 +61,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **CI action runtime (2026-11-29)** — Updated checkout and Python setup to
+  Node.js 24 based action versions to clear GitHub's deprecation warning.
 - **Ethical allocation (2026-11-29)** — The B7 resolver now rejects invalid or
   non-finite inputs and treats an omitted resource request as zero, preserving
   the stated capacity and reserve invariants. The engine manifest is now
