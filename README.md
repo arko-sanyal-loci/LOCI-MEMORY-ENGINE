@@ -8,6 +8,10 @@ A heat-tiered, goal-conditioned persistent memory substrate for long-horizon AI 
 > **This is the canonical repository.** All prior forks and experimental branches have been consolidated here.
 > See [`AUTHORS.md`](AUTHORS.md) for full credits and [`PAPERS.md`](PAPERS.md) for the research publications.
 
+For GitHub pushes, start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[visual push guide](docs/PUSH_GUIDE.pdf). The workflow, naming rules, and
+dependency checklist are linked there.
+
 ---
 
 ## What It Does
