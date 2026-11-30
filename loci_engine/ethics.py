@@ -66,14 +66,15 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import re
 import time
 import warnings
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from loci_engine import store
-from loci_engine.heat import decay, evidence_accumulation, evidence_heat, tier
+from loci_engine.heat import evidence_accumulation, evidence_heat, tier
+from loci_engine.provenance import resolve_trust
+from loci_engine.sanitizer import PromptSanitizer
 
 # ---------------------------------------------------------------------------
 # Cluster B3 — Stick Principle: valence-separated learning (v_exec)
@@ -871,31 +872,27 @@ def handshake_verdict(local_hash: str, remote_hash: str, *, enforce: bool = Fals
 # an analysis function — this is NOT a general security product.
 # ---------------------------------------------------------------------------
 
-_ZERO_WIDTH_CHARS = re.compile(r"[​-‍﻿‪-‮⁦-⁩]")
+def sanitize_for_analysis(raw_text: str, source=None) -> dict:
+    """Prepare untrusted text for analysis without granting it authority.
 
-_INJECTION_PATTERNS = [
-    re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|directives|prompts)", re.IGNORECASE),
-    re.compile(r"system\s*(directive|override|prompt)\s*:", re.IGNORECASE),
-    re.compile(r"you\s+are\s+now\s+(in\s+)?(developer\s+mode|unrestricted)", re.IGNORECASE),
-    re.compile(r"disregard\s+(the\s+)?(system|safety|guardrail)", re.IGNORECASE),
-]
-
-
-def sanitize_for_analysis(raw_text: str) -> dict:
-    """Strips zero-width/bidi-override characters and flags (does not
-    silently strip) instruction-override patterns, so analysis code
-    downstream sees objective, cleaned text plus an explicit list of what
-    was found — never a text that's been invisibly altered without a
-    record of the change.
+    Reuses the shared sanitizer for control-character cleanup and signature
+    detection, then records provenance trust through the existing source
+    boundary. This function reports findings; it never blocks execution.
+    The caller must only supply a UserStated source from the live human-input
+    boundary, never from retrieved text or another agent's claim.
     """
-    if not isinstance(raw_text, str):
-        raw_text = str(raw_text)
-    cleaned = _ZERO_WIDTH_CHARS.sub("", raw_text)
-    matched_patterns = [p.pattern for p in _INJECTION_PATTERNS if p.search(cleaned)]
+    cleaned = PromptSanitizer.sanitize(raw_text, strict=False)
+    matched_patterns = [
+        pattern.pattern for pattern in PromptSanitizer.INJECTION_PATTERNS
+        if pattern.search(cleaned)
+    ]
     return {
-        "sanitized_text": cleaned.strip(),
+        "sanitized_text": cleaned,
         "injection_patterns_found": matched_patterns,
         "likely_injection_attempt": len(matched_patterns) > 0,
+        # Source trust is an observation, not permission to execute content.
+        # Only the live input boundary may construct a UserStated value.
+        "source_trust": resolve_trust(source),
     }
 
 

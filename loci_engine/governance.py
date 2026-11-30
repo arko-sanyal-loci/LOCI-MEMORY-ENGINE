@@ -26,6 +26,11 @@ class ActionContext:
     ring_to: Optional[int] = None
     ring_payload_summary: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)
+    # Optional inputs for the observe-only ethics scorer. No principles means
+    # no conflict assessment; callers must supply the active ethics namespace.
+    ethics_action: Optional[Dict[str, Any]] = None
+    ethical_principles: Optional[List[Dict[str, Any]]] = None
+    ethics_knowledge_level: float = 0.0
 
 
 @dataclass
@@ -43,6 +48,7 @@ class GovernanceDecision:
     ring_result: Optional[Dict[str, Any]]
     spvg_full: Dict[str, Any]
     denial_reason: Optional[str]
+    ethics_errors: List[str] = field(default_factory=list)
     timestamp_ms: float = field(default_factory=lambda: time.time() * 1000)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -59,6 +65,7 @@ class GovernanceDecision:
             "patience_trajectory": self.patience_trajectory,
             "ring_result": self.ring_result,
             "denial_reason": self.denial_reason,
+            "ethics_errors": self.ethics_errors,
             "timestamp_ms": self.timestamp_ms,
         }
 
@@ -92,21 +99,28 @@ class GovernanceGate:
 
         ethics_conflict = 0.0
         ethics_trust = 1.0
+        ethics_errors: List[str] = []
         try:
             from loci_engine.ethics import (
                 score_conflict as ethics_score_conflict,
                 get_method_trust as ethics_get_method_trust,
             )
-            ethics_conflict = ethics_score_conflict(
-                intent=ctx.intent,
-                consent=ctx.consent,
-                target_vulnerability=ctx.target_vulnerability,
-            ).get("conflict_score", 0.0)
-            ethics_trust = ethics_get_method_trust(
-                method_id=ctx.knowledge_k
-            ).get("trust_score", 1.0)
-        except Exception:
-            pass
+        except Exception as exc:
+            ethics_errors.append(f"ethics_import: {type(exc).__name__}")
+        else:
+            if ctx.ethics_action is not None and ctx.ethical_principles is not None:
+                try:
+                    ethics_conflict = ethics_score_conflict(
+                        action=ctx.ethics_action,
+                        knowledge_k=ctx.ethics_knowledge_level,
+                        ethical_principles=ctx.ethical_principles,
+                    )
+                except Exception as exc:
+                    ethics_errors.append(f"score_conflict: {type(exc).__name__}")
+            try:
+                ethics_trust = ethics_get_method_trust(method_id=ctx.knowledge_k)
+            except Exception as exc:
+                ethics_errors.append(f"get_method_trust: {type(exc).__name__}")
 
         ethics_conflict_dampening = max(0.0, (ethics_conflict - 0.5) * 0.30)
         ethics_trust_dampening = max(0.0, (0.5 - ethics_trust) * 0.30)
@@ -181,6 +195,7 @@ class GovernanceGate:
             ring_result=ring_result,
             spvg_full=spvg_full,
             denial_reason=denial_reason,
+            ethics_errors=ethics_errors,
         )
         self._log(ctx, decision)
         return decision
