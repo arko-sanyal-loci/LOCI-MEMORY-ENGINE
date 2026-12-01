@@ -8,6 +8,7 @@ Use one authoritative database on a local filesystem, not replicated SQLite.
 from __future__ import annotations
 
 import math
+import os
 import re
 import sqlite3
 import time
@@ -90,12 +91,28 @@ class GarenaCoordinator:
                  target_workers: dict[str, str], *, clock=time.time):
         if db_path == ":memory:" or not db_path:
             raise ValueError("a durable local database path is required")
-        self.db_path = db_path
+        bus_file = bus.db.execute("PRAGMA database_list").fetchone()[2]
+        if not bus_file or os.path.realpath(bus_file) != os.path.realpath(db_path):
+            raise ValueError("Garena must share the authoritative coordination database")
+        self.db_path = os.path.realpath(db_path)
         self.bus = bus
         self.project = project
         self.target_workers = dict(target_workers)
         self.clock = clock
         with self._tx() as db:
+            db.execute("""CREATE TABLE IF NOT EXISTS garena_targets (
+                project TEXT NOT NULL, target TEXT NOT NULL, worker TEXT NOT NULL,
+                PRIMARY KEY(project,target)
+            )""")
+            for target, worker in self.target_workers.items():
+                if not isinstance(target, str) or not target.strip() or not isinstance(worker, str):
+                    raise ValueError("invalid target registry")
+                existing = db.execute("SELECT worker FROM garena_targets WHERE project=? AND target=?",
+                                      (project, target)).fetchone()
+                if existing and existing["worker"] != worker:
+                    raise AuthorizationError("target worker registry conflicts with durable assignment")
+                db.execute("INSERT OR IGNORE INTO garena_targets VALUES (?,?,?)",
+                           (project, target, worker))
             db.execute("""CREATE TABLE IF NOT EXISTS garena_updates (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, project TEXT NOT NULL,
                 target TEXT NOT NULL, request_key TEXT NOT NULL, requester TEXT NOT NULL,
@@ -197,8 +214,8 @@ class GarenaCoordinator:
 
     def claim_next(self, *, actor: str, target: str, sample: ComputeSample | None) -> dict:
         self._worker(actor, target, "claim_task")
-        now = self.clock()
         with self._tx() as db:
+            now = self.clock()
             row = db.execute("""SELECT * FROM garena_updates WHERE project=? AND target=?
                 AND state!='acknowledged' ORDER BY id LIMIT 1""",
                              (self.project, target)).fetchone()
@@ -300,6 +317,35 @@ class GarenaCoordinator:
             db.execute("""UPDATE garena_updates SET state='acknowledged',lease=NULL,
                 acknowledged_at=?,wait_reason=NULL WHERE id=?""", (now, update_id))
             self._notice(db, self._row(db, update_id), "acknowledged", "worker_confirmed", now)
+
+    def report_failure(self, *, actor: str, update_id: int, lease: str, reason: str) -> None:
+        """Fence ambiguous outcomes; never retry an uncertain external write."""
+        if reason not in ("transfer_failed", "integrity_failed", "apply_failed", "receipt_uncertain"):
+            raise ProtocolError("unknown failure reason")
+        now = self.clock()
+        with self._tx() as db:
+            row = self._row(db, update_id)
+            self._worker(actor, row["target"], "complete_task")
+            if (not lease or row["lease"] != lease
+                    or row["state"] not in ("staging", "applying", "applied")):
+                raise ProtocolError("stale or invalid failure receipt")
+            db.execute("UPDATE garena_updates SET state='quarantined',wait_reason=NULL WHERE id=?",
+                       (update_id,))
+            self._notice(db, self._row(db, update_id), "quarantined", reason, now)
+
+    def status(self, *, actor: str, update_id: int) -> dict:
+        """Return the requesting user's metadata only; never expose worker leases."""
+        policy = self.bus.policies.get(actor)
+        if not policy or self.project not in policy.projects:
+            raise AuthorizationError("project membership required")
+        with self._tx() as db:
+            row = self._row(db, update_id)
+            if row["requester"] != actor:
+                raise AuthorizationError("requester scope required")
+            fields = ("id", "target", "digest", "state", "total_bytes", "staged_bytes",
+                      "source_at", "queued_at", "staged_at", "applied_at",
+                      "acknowledged_at", "next_at", "wait_reason", "approval_until")
+            return {name: row[name] for name in fields}
 
     def notices(self, *, actor: str, after: int = 0, limit: int = 100) -> list[dict]:
         """Replay committed requester-scoped notices using a global cursor."""
