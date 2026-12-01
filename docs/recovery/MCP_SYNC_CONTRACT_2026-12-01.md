@@ -8,7 +8,7 @@ The primary tools/call branch returns an error before the duplicate legacy dispa
 This is a contract-only patch. Do not deploy or enable remote synchronization. Existing LoopGuard remains in place. No changes to heat policy, consent, ethics thresholds or transport. Governance shadow integration is a separate review, dependent on PR #16.
 
 ## Validation
-Isolated CPU helper suite: 15 passed (mock daemon only). Full package, RPC integration, CI, and laptop checks remain required. Use isolated temporary databases and ledgers, compare main and candidate at pinned commits with matching synthetic inputs. Record compilation, lint, pytest, sealed TRS verification, CPU timings and raw failures. Never use real private memory or credentials in fixtures.
+Isolated CPU helper suite: 18 passed (mock daemon only). The adapter and tests are staged. Full package, actual RPC integration, CI, and laptop checks remain required. Use isolated temporary databases and ledgers, compare main and candidate at pinned commits with matching synthetic inputs. Record compilation, lint, pytest, sealed TRS verification, CPU timings and raw failures. Never use real private memory or credentials in fixtures.
 
 ## Follow-up handoff
 1. Observe-only ethics patch: compare against PR #16, restore missing tests; do not enable enforcement or invent consent.
