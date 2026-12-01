@@ -136,11 +136,13 @@ class GarenaCoordinator:
                 ON garena_notices(project,requester,cursor)""")
 
     @contextmanager
-    def _tx(self):
+    def _tx(self, *, read_only=False):
         db = sqlite3.connect(self.db_path, timeout=5, isolation_level=None)
         db.row_factory = sqlite3.Row
         try:
-            db.execute("BEGIN IMMEDIATE")
+            if read_only:
+                db.execute("PRAGMA query_only=ON")
+            db.execute("BEGIN" if read_only else "BEGIN IMMEDIATE")
             yield db
             db.commit()
         except BaseException:
@@ -265,7 +267,7 @@ class GarenaCoordinator:
             reason = "chunk_received"
             if total == row["total_bytes"]:
                 state = "staged" if final_digest == row["digest"] else "quarantined"
-                reason = "digest_verified_by_worker" if state == "staged" else "digest_mismatch"
+                reason = "matching_digest_reported_by_worker" if state == "staged" else "digest_mismatch"
             elif final_digest is not None:
                 raise ProtocolError("final digest is accepted only on the last chunk")
             db.execute("""UPDATE garena_updates SET state=?,staged_bytes=?,lease=NULL,
@@ -287,7 +289,7 @@ class GarenaCoordinator:
             if actor in (row["requester"], self._target(row["target"])):
                 raise AuthorizationError("independent reviewer required")
             if row["state"] != "staged" or target != row["target"] or digest != row["digest"]:
-                raise ProtocolError("approval must bind a verified staged artifact and target")
+                raise ProtocolError("approval must bind a staged artifact with matching worker digest and target")
             db.execute("""UPDATE garena_updates SET approved_by=?,approval_until=?,
                 wait_reason=NULL WHERE id=?""", (actor, now + ttl_s, update_id))
             self._notice(db, self._row(db, update_id), "approved", "apply_authorized", now)
@@ -338,7 +340,7 @@ class GarenaCoordinator:
         policy = self.bus.policies.get(actor)
         if not policy or self.project not in policy.projects:
             raise AuthorizationError("project membership required")
-        with self._tx() as db:
+        with self._tx(read_only=True) as db:
             row = self._row(db, update_id)
             if row["requester"] != actor:
                 raise AuthorizationError("requester scope required")
@@ -354,7 +356,7 @@ class GarenaCoordinator:
             raise AuthorizationError("project membership required")
         if type(after) is not int or after < 0 or type(limit) is not int or not 1 <= limit <= 500:
             raise ProtocolError("invalid notice cursor or limit")
-        with self._tx() as db:
+        with self._tx(read_only=True) as db:
             rows = db.execute("""SELECT * FROM garena_notices WHERE project=? AND requester=?
                 AND cursor>? ORDER BY cursor LIMIT ?""",
                               (self.project, actor, after, limit)).fetchall()
