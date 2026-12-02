@@ -5,6 +5,40 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.3.1] — 2026-12-02
+
+### Added
+
+- **`tests/test_ethics_fusion.py`** — 5 focused integration tests for the
+  sanitizer/provenance/ethics governance join: injection-detect observe-only
+  mode, `UserStated` vs claimed-string provenance distinction, governance
+  conflict+trust score flow, no-principles baseline, and error-reporting
+  without losing the trust observation.
+
+### Changed
+
+- **`loci_engine/ethics.py`** — `sanitize_for_analysis()` now delegates to
+  the shared `PromptSanitizer` (from `loci_engine.sanitizer`) for
+  control-character cleanup and injection-pattern detection, eliminating a
+  second independent regex list. Source trust is now recorded via
+  `resolve_trust(source)` and returned as `"source_trust"` in the report.
+  Callers may pass a live `UserStated` boundary object for full trust (1.0)
+  or a plain string / `None` for the default prior (0.5). Removes the now-
+  redundant `import re` and `decay` import.
+
+- **`loci_engine/governance.py`** — `ActionContext` gains three optional
+  ethics fields (`ethics_action`, `ethical_principles`,
+  `ethics_knowledge_level`) so callers can supply context for the
+  observe-only conflict scorer without changing the gate's signature.
+  `GovernanceDecision` gains `ethics_errors: List[str]` — import failures,
+  scorer exceptions, and trust-lookup errors are now collected and surfaced
+  in the decision record rather than silently swallowed. The ethics call
+  inside `GovernanceGate.score()` is restructured: conflict is scored only
+  when both `ethics_action` and `ethical_principles` are present; trust is
+  always attempted and defaults to `ALPHA_TRUST` on error.
+
+---
+
 ## [Unreleased]
 
 ### Added
