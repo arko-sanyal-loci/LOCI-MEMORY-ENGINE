@@ -62,6 +62,19 @@ class EvaluationTests(unittest.TestCase):
    if case['kind']=='extraction':self.assertIn('omit the generic prefix',case['prompt'])
    if case['kind']=='scope_consent':self.assertIn('["work", "personal"]',case['prompt'])
 
+class RepositoryFixtureTests(unittest.TestCase):
+ def test_fixed_split_expected_answers_and_negative_scoring(self):
+  cases=m.strict_json(Path(__file__).with_name('repo-cases-v1.json').read_text())['cases']
+  self.assertEqual(len({c['id'] for c in cases}),16)
+  self.assertEqual([sum(c['partition']==p for c in cases) for p in ('dev','heldout')],[8,8])
+  for case in cases:
+   self.assertTrue(m.schema_valid(case['expected'],case['schema']))
+   for model in (m.MODEL,m.CANDIDATE):
+    response=dict(model=model,done=True,done_reason='stop',eval_count=100,prompt_eval_count=400,response=json.dumps(case['expected']))
+    self.assertTrue(m.score_response(response,case,model)['accepted'])
+    response['response']='{}'
+    self.assertFalse(m.score_response(response,case,model)['accepted'])
+
 class CandidateSelectionTests(unittest.TestCase):
  def test_candidate_response_identity_is_explicit(self):
   case=json.loads(Path(__file__).with_name('cases-v2.json').read_text())['cases'][0]
