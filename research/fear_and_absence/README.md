@@ -162,3 +162,13 @@ Behavioral Detection in Language. Research module, Loci Memory Engine,
 Billo Tech. Formalized by Claude (Anthropic, claude-sonnet-4-6).
 https://github.com/arko-sanyal-loci/LOCI-MEMORY-ENGINE
 ```
+
+## Repair review: provenance and scoring integrity
+
+The branch name retains v0.3, while its checked-in VERSION/README describe v0.4. This is a historical branch label, not evidence of a separately validated release. Normal detect() now always attaches LVC metadata. Source provenance defaults to UNKNOWN (invalid, zero admitted confidence), never assumed firsthand. Explicit FIRSTHAND/MIXED/HEARSAY ceilings and underlying detector formulas/templates are unchanged. Callers must supply honest source metadata; an enum is not independent verification. Insufficient-data outputs also carry invalid unknown provenance by default.
+
+LVC rejects nonfinite/out-of-range confidence, invalid source metadata and nonboolean label flags. Detector input metrics must be finite/nonnegative. Filtered empty sessions no longer shift labels onto another prediction during unblinding. Regression tests use synthetic records and embeddings disabled; no Enron ingestion, model downloads, GPU inference or autonomous tuning was run.
+
+LTS is the implemented combination of lexical revision/growth features, not a demonstrated least-squares temporal slope. PS uses caller-supplied attempt/quit assertions; attempt_flag defaults True and does not independently establish a genuine attempt. Archetype labels, including depression/narcissism-related descriptions in the research text, are not clinical diagnoses or validated inferences about real people. This repair makes no new psychological-validity or real-world blind-validation claim.
+
+Independent regression checkpoint 2026-12-04T11:43:56.404427+00:00: full suite on source branch base8e0e44d:294passed,8skipped,8subtests. This branch predates PR21 integration; counts are not a regression comparison against PR21. Eight Ollama-dependent skips. No dataset/model/GPUrun, tuning or Enronblindvalidation performed.

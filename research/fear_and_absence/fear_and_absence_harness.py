@@ -1,11 +1,11 @@
 """
-Fear & Absence Detection Harness  —  v0.3
+Fear & Absence Detection Harness  —  v0.4
 Loci Engine · Billo Tech · Arko Sanyal
 """
 
 from __future__ import annotations
 import json, math, random, re, statistics, time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -100,7 +100,7 @@ class Utterance:
     disclosure_requested: float = 1.0
     response_length: int = 0
     entropy_score: float = 0.5
-    attempt_flag: bool = True          # True = genuine attempt (even if failed)
+    attempt_flag: bool = True          # Caller assertion of attempt; not independently verified
     quit_flag: bool = False            # True = abandoned without retry
 
 @dataclass
@@ -357,12 +357,28 @@ class DetectorEngine:
             [r / total for r in raw]
 
     def detect(self, participant: str, utterances: List[Utterance],
-               t_now: int, window_size: int = 10) -> DetectionResult:
+               t_now: int, window_size: int = 10, *,
+               evidence_source=None, absolute_label_attempted: bool = False) -> DetectionResult:
+        evidence_source = EvidenceSource.UNKNOWN if evidence_source is None else evidence_source
+        LabelValidityConstraint().validate(0.0, evidence_source, absolute_label_attempted)
+        if type(window_size) is not int or window_size <= 0 or type(t_now) is not int:
+            raise ValueError("positive integer window and integer time required")
+        if type(participant) is not str or not participant or type(utterances) is not list:
+            raise ValueError("participant and utterance list required")
+        for u in utterances:
+            if not isinstance(u, Utterance) or type(u.text) is not str or type(u.speaker) is not str:
+                raise ValueError("valid utterances required")
+            for name in ('t','contribution_tokens','extraction_tokens','disclosure_completeness','disclosure_requested','response_length','entropy_score'):
+                value = getattr(u, name)
+                if type(value) not in (int,float) or not math.isfinite(value) or value < 0:
+                    raise ValueError("finite nonnegative utterance metrics required")
+            if type(u.attempt_flag) is not bool or type(u.quit_flag) is not bool:
+                raise ValueError("explicit boolean attempt/quit assertions required")
         window = [u for u in utterances
                   if u.speaker == participant and u.t >= t_now - window_size]
         if not window:
-            return DetectionResult(participant=participant, window_size=window_size,
-                                   t_now=t_now, inferred_type="insufficient_data")
+            return LabelValidityConstraint().apply(DetectionResult(participant=participant, window_size=window_size,
+                                   t_now=t_now, inferred_type="insufficient_data"), evidence_source, absolute_label_attempted)
 
         # GTR — give-to-receive ratio
         gtr = sum(u.contribution_tokens for u in window) / max(
@@ -425,7 +441,7 @@ class DetectorEngine:
         bci = compute_bci(confidence, sample_size)
         trust = self.trust_score(participant, t_now)
 
-        return DetectionResult(
+        result = DetectionResult(
             participant=participant, window_size=window_size, t_now=t_now,
             gtr=round(gtr, 4), ds=round(ds, 4), cs=round(cs, 4),
             asymmetry=round(asymmetry, 4), prr=round(raw_prr, 4),
@@ -435,6 +451,8 @@ class DetectorEngine:
             inferred_type=inferred_type, confidence=round(confidence, 4),
             bci=round(bci, 4), trust=round(trust, 4), sample_size=sample_size,
         )
+
+        return LabelValidityConstraint().apply(result, evidence_source, absolute_label_attempted)
 
     def _classify(self, cgi: float, ai: float,
                   lts: float = 0.5, ps: float = 0.5,
@@ -618,12 +636,14 @@ def run_blind_validation(detector: DetectorEngine,
     systematically more accurate — if they are, the confidence is overfit.
     """
     predictions = []
+    scored_sessions = []
     for sess in sessions:
         utterances = sess.get("utterances", [])
         if not utterances:
             continue
         t_now = max((u.t for u in utterances), default=0)
         dr = detector.detect("user", utterances, t_now)
+        scored_sessions.append(sess)
         predictions.append({
             "session_id": sess.get("id", "unknown"),
             "predicted":  dr.inferred_type.split(":")[0],
@@ -646,7 +666,7 @@ def run_blind_validation(detector: DetectorEngine,
 
     # Unblind
     results: Dict[str, Any] = {"correct": 0, "total": 0, "per_class": {}}
-    for pred, sess in zip(predictions, sessions):
+    for pred, sess in zip(predictions, scored_sessions):
         true_label = sess.get("true_label")
         if true_label is None:
             continue
@@ -671,7 +691,7 @@ def run_blind_validation(detector: DetectorEngine,
     results["predictions"] = predictions
 
     if verbose:
-        print(f"\n── Blind Validation Results ──")
+        print("\n── Blind Validation Results ──")
         print(f"  Accuracy: {results['accuracy']:.1%}")
         print(f"  Mean BCI (correct predictions):   {results['mean_bci_correct']:.3f}")
         print(f"  Mean BCI (incorrect predictions): {results['mean_bci_incorrect']:.3f}")
@@ -741,7 +761,7 @@ def _hr(label: str = "", width: int = 60):
 
 def main():
     print(f"Fear & Absence Detection Harness  v{VERSION}")
-    print(f"Loci Engine · Billo Tech · Arko Sanyal\n")
+    print("Loci Engine · Billo Tech · Arko Sanyal\n")
     engine = DetectorEngine(alpha=0.20, beta=0.20, gamma=0.20, delta_=0.20, eps=0.10, zeta=0.10)
 
     # A — Per-archetype detection
@@ -816,7 +836,7 @@ def main():
     print(f"  5 failures,  0 quits:    PS={pa2.analyze(utt_p)['ps']:.3f}  ← perseverance")
     print(f"  1 attempt,   1 quit:     PS={pa2.analyze(utt_q)['ps']:.3f}  ← low")
     print(f"  0 attempts,  0 quits:    PS={pa2.analyze(utt_n)['ps']:.3f}  ← neutral (no data)")
-    print(f"  'Failure is still perseverance of trying.' — Arko Sanyal")
+    print("  'Failure is still perseverance of trying.' — Arko Sanyal")
 
     # G — BCI: premature judgment detection
     _hr("G. Bias Caution Index — ceteris paribus trap")
@@ -913,6 +933,7 @@ def main():
 # ─────────────────────────────────────────────────────────────────────────────
 
 class EvidenceSource(Enum):
+    UNKNOWN = "unknown"     # absent provenance cannot establish a valid label
     FIRSTHAND = "firsthand"   # agent observed directly; task-relevant
     HEARSAY   = "hearsay"     # secondhand; filtered through another's perspective
     MIXED     = "mixed"       # some firsthand, some hearsay
@@ -973,7 +994,7 @@ class LabelValidityConstraint:
     def validate(
         self,
         raw_confidence: float,
-        evidence_source: EvidenceSource = EvidenceSource.FIRSTHAND,
+        evidence_source: EvidenceSource = EvidenceSource.UNKNOWN,
         absolute_label_attempted: bool = False,
     ) -> LVCResult:
         """
@@ -988,6 +1009,13 @@ class LabelValidityConstraint:
         Returns:
             LVCResult with capped confidence, validity flag, and reason string.
         """
+        if type(raw_confidence) not in (int, float) or not math.isfinite(raw_confidence) or not 0 <= raw_confidence <= 1:
+            raise ValueError("confidence must be finite and within [0,1]")
+        if type(evidence_source) is not EvidenceSource or type(absolute_label_attempted) is not bool:
+            raise ValueError("explicit evidence enum and boolean label flag required")
+        if evidence_source is EvidenceSource.UNKNOWN:
+            return LVCResult(False, 0.0, evidence_source, absolute_label_attempted, False,
+                             "Unknown source provenance: label validity not established.")
         ceiling = self._CEILINGS[evidence_source]
         capped  = min(float(raw_confidence), ceiling)
 
@@ -1052,7 +1080,7 @@ class LabelValidityConstraint:
     def apply(
         self,
         result: "DetectionResult",
-        evidence_source: EvidenceSource = EvidenceSource.FIRSTHAND,
+        evidence_source: EvidenceSource = EvidenceSource.UNKNOWN,
         absolute_label_attempted: bool  = False,
     ) -> "DetectionResult":
         """
@@ -1099,7 +1127,7 @@ def demo_lvc():
         print(f"    Valid      : {r.is_valid}")
         print(f"    Raw conf   : {raw_conf:.2f}  →  Capped: {r.capped_confidence:.2f}")
         if r.recursive_loop_detected:
-            print(f"    ⚠  RECURSIVE LOOP DETECTED")
+            print("    ⚠  RECURSIVE LOOP DETECTED")
         print(f"    Reason     : {r.reason[:100]}…")
 
     # Apply to a DetectionResult
@@ -1109,10 +1137,10 @@ def demo_lvc():
     print(f"    Before: 0.88  →  After: {dr.confidence:.2f}")
     print(f"    Identifier: {dr.lvc_result.identifier()}")
     print(
-        f"\n✓ LVC enforces: score, not label. Hearsay = hypothesis, not judgment.\n"
-        f"✓ Recursive loop detected when absolute label attempted on hearsay.\n"
-        f"✓ Nothing is ever 100% — the ceiling for firsthand evidence is 0.95.\n"
-        f"✓ Non-monotonic progress is still progress (LTS slope, not step variance)."
+        "\n✓ LVC enforces: score, not label. Hearsay = hypothesis, not judgment.\n"
+        "✓ Recursive loop detected when absolute label attempted on hearsay.\n"
+        "✓ Nothing is ever 100% — the ceiling for firsthand evidence is 0.95.\n"
+        "✓ Non-monotonic progress is still progress (LTS slope, not step variance)."
     )
 
 
@@ -1196,7 +1224,7 @@ class AutonomousTuner:
     Gradient-free autonomous weight updater for CGI weights.
     Treats confirmed predictions as positive signal, repeated failures as insanity signal.
     """
-    def __init__(self, detector: 'FearAbsenceDetector', base_lr: float = 0.05):
+    def __init__(self, detector: 'DetectorEngine', base_lr: float = 0.05):
         self.detector = detector
         self.base_lr = base_lr
         self.iteration = 0
@@ -1335,7 +1363,7 @@ def demo_memory_horizon_and_tuner():
         print(f"  - {g['subject']}  (forgotten at t={g['forgotten_at']}, strength={g['strength']:.2f})")
 
     # §15 — Autonomous Tuner
-    print(f"\n--- Autonomous Tuner ---")
+    print("\n--- Autonomous Tuner ---")
     detector = DetectorEngine()
     tuner = AutonomousTuner(detector, base_lr=0.05)
 
@@ -1368,11 +1396,11 @@ def demo_memory_horizon_and_tuner():
     print(f"Accuracy:         {report['accuracy']:.1%}")
     print(f"Insanity events:  {report['insanity_events']}  (same-wrong-judgment-repeated)")
     print(f"LR at end:        {report['lr_at_end']}  (decaying as confidence earned)")
-    print(f"Final weights:")
+    print("Final weights:")
     for k, v in report["final_weights"].items():
         print(f"  {k:<8} {v:.4f}")
-    print(f"\n✓ §14 Memory horizon: pre-horizon confidence capped, ghosts store 'known unknowns'")
-    print(f"✓ §15 Autonomous tuner: weights drift toward what works, insanity = same failure repeated")
+    print("\n✓ §14 Memory horizon: pre-horizon confidence capped, ghosts store 'known unknowns'")
+    print("✓ §15 Autonomous tuner: weights drift toward what works, insanity = same failure repeated")
 
 
 if __name__ == "__main__":
