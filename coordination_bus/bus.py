@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Any, Mapping, Protocol
 
-SCHEMA = "loci.task.v1"
+SCHEMA = "loci.task.v2"
 MAX_PAYLOAD = 16_384
 PROJECT_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
@@ -114,6 +114,7 @@ class EventEnvelope:
         return {
             "schema": self.schema, "event_id": self.event_id,
             "correlation_id": self.correlation_id, "project_id": self.project_id,
+            "task_id": self.task_id,
             "sender_agent": self.sender_agent, "recipient_agent": self.recipient_agent,
             "event_type": self.event_type, "operation": self.operation,
             "base_commit": self.base_commit, "allowed_paths": list(self.allowed_paths),
