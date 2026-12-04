@@ -42,7 +42,7 @@ Record backend receipts, sample counts, model/digest, prompt/output token counts
 
 Run the matrix in the runbook: clean install, dependency consistency, unit/integration suites, lint, manifests, documentation, restart/recovery on synthetic stores, wrong/missing scope, revoked credentials, unavailable provider, cancellation/timeouts, concurrency, streaming/REST separately, and local device attestation. Use temporary LOCI state paths; never test by attaching live memory.
 
-Run `python3 -m unittest discover -s tests -v` from this skill directory after editing the helper. Hardware integration must additionally cover correct device selection, full placement, corrupt-artifact rejection and busy-lane rejection. Unit mocks do not establish GPU readiness.
+Run `python3 -m unittest discover -s tests -v` and `python3 -m unittest discover -s evaluation -v` from this skill directory after editing the helper or evaluator. Hardware integration must additionally cover correct device selection, full placement, corrupt-artifact rejection and busy-lane rejection. Unit mocks do not establish GPU readiness.
 
 Record passed, failed, skipped, and untested checks. Do not hide failed tests by loosening assertions or changing ethical thresholds without a reviewed specification. A staged draft runtime is not production-ready solely because its synthetic tests pass.
 

@@ -111,7 +111,7 @@ class RouteUnavailable(ValueError):
 
 
 def plan(request, profiles, hardware):
-    """Choose smallest admitted complexity profile; refuse when it is blocked.
+    """Choose a compatible admitted profile by priority; refuse when blocked.
 
     Preference is configured priority then stable name. Busy/missing preferred
     hardware does not silently escalate to another (possibly costly) profile.

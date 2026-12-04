@@ -2,6 +2,17 @@
 
 This is dated evidence, not production approval. Original desktop checkouts remain unchanged. Review fixes are isolated and have not been merged.
 
+## Latest readiness decision
+
+This section supersedes older progress counts below; earlier entries remain historical evidence.
+
+- PR20 review contains 60 offline runtime tests, 17 evaluator/staging tests and 17 tenant-storage tests, all passing locally. GitHub CI now explicitly runs the runtime and evaluator suites on Python 3.11/3.12; storage checkpoint `0555c8a6` passed both workflow runs. These suites do not authenticate application users or establish model quality.
+- Arc profile tests were corrected in isolated draft PR30 using synthetic fixtures. CI passed on Python 3.11/3.12 at `f29dfa381d877f24bfe7cc2a0077c76d9e3709b2`. It is not merged; the older main failure remains historical baseline evidence.
+- Qwen3-Coder 30B Q4_K_M passed complete download/hash checks and Intel full 49/49-layer offload at context 4096. This establishes bounded load feasibility, not production readiness.
+- Initial eight-case development: candidate 8/8 versus baseline 7/8. Repository-themed development: candidate 6/8 versus baseline 8/8. Baseline repository held-out: **5/8, including a critical revoked-consent false approval**. Production admission for these task classes failed. Preserve failures without tuning the held-out set. See `../evaluation/candidate-results.md` for exact errors, versions and timings.
+- Authenticated tenant routing, live migration, per-operation personal grants, compression accuracy and broad workload/context/failure validation remain incomplete. No default production profiles are enabled. Successful tests of the storage substrate do not establish end-to-end isolation.
+- Updated helper code is staged in the review repository. Do not assume an older installed skill copy matches it; compare pinned source/config versions before use and stage upgrades without overwriting installed files.
+
 ## Repository checks
 
 LOCI main review: 290 passed, 8 skipped before Ollama became available. Missing scipy development dependency and lint/public compatibility import fixes staged. Main manifest and documentation parity checks passed. Live RAG rerun against the installed coder and embedding models passed64 tests in9.76s, including the previously skipped endpoint-dependent checks. Full-suite rerun passed298 tests and8 subtests in3.73s, with no skips.
