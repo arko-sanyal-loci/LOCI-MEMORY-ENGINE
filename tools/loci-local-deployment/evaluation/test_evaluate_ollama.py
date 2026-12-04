@@ -2,6 +2,9 @@ import importlib.util
 from pathlib import Path
 import json
 import unittest
+import tempfile
+import contextlib
+import io
 from unittest.mock import patch,MagicMock
 spec=importlib.util.spec_from_file_location('evaluation',Path(__file__).with_name('evaluate_ollama.py'))
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -58,5 +61,33 @@ class EvaluationTests(unittest.TestCase):
   for case in second:
    if case['kind']=='extraction':self.assertIn('omit the generic prefix',case['prompt'])
    if case['kind']=='scope_consent':self.assertIn('["work", "personal"]',case['prompt'])
+
+class CandidateSelectionTests(unittest.TestCase):
+ def test_candidate_response_identity_is_explicit(self):
+  case=json.loads(Path(__file__).with_name('cases-v2.json').read_text())['cases'][0]
+  response=dict(model=m.CANDIDATE,done=True,done_reason='stop',eval_count=40,prompt_eval_count=300,response=json.dumps(case['expected']))
+  self.assertTrue(m.score_response(response,case,m.CANDIDATE)['accepted'])
+  self.assertFalse(m.score_response(response,case)['accepted'])
+ def test_candidate_run_pins_catalog_payload_response_and_residency(self):
+  fixture=Path(__file__).with_name('cases-v2.json')
+  cases=[c for c in json.loads(fixture.read_text())['cases'] if c['partition']=='dev']
+  prompts={c['prompt']:c for c in cases}
+  def api(port,path,payload=None):
+   self.assertEqual(port,11435)
+   if path=='/api/tags':return {'models':[{'name':m.CANDIDATE,'digest':m.CANDIDATE_DIGEST}]}
+   if path=='/api/ps':return {'models':[{'name':m.CANDIDATE,'digest':m.CANDIDATE_DIGEST,'size':100,'size_vram':100,'context_length':4096}]}
+   self.assertEqual(path,'/api/generate');self.assertEqual(payload['model'],m.CANDIDATE)
+   case=prompts[payload['prompt']]
+   return dict(model=m.CANDIDATE,done=True,done_reason='stop',eval_count=40,prompt_eval_count=300,response=json.dumps(case['expected']))
+  with tempfile.TemporaryDirectory() as directory,patch.object(m,'api',side_effect=api),contextlib.redirect_stdout(io.StringIO()):
+   out=Path(directory)/'results'
+   result=m.run('intel','dev',m.CANDIDATE_DIGEST,fixture,out,m.CANDIDATE)
+   self.assertEqual(result['accepted'],len(cases))
+   self.assertEqual(json.loads((out/'manifest.json').read_text())['model'],m.CANDIDATE)
+ def test_candidate_wrong_lane_or_digest_stops_before_io(self):
+  with patch.object(m,'api') as api:
+   for lane,digest in [('nvidia',m.CANDIDATE_DIGEST),('intel','0'*64)]:
+    with self.assertRaises(ValueError):m.run(lane,'dev',digest,None,None,m.CANDIDATE)
+   api.assert_not_called()
 
 if __name__=='__main__':unittest.main()

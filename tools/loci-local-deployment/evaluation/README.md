@@ -51,3 +51,5 @@ Run `python3 -m unittest discover -s . -p test_evaluate_ollama.py` from this dir
 - Median elapsed: Intel **0.597 s**, NVIDIA **0.289 s**. These are eight-case observations, not production latency estimates.
 
 The development gate therefore failed. **Held-out evaluation was not run**, no further prompt tuning or retries occurred, and no production profile or weights changed. The sole authorized clarification improved one exact-match result but did not resolve rule application. Deterministic authorization remains authoritative; an LLM must not grant or deny real access. A small, partly instruction-constrained synthetic suite cannot establish general reliability or justify broad model promotion.
+
+Candidate selection: `--model qwen3-coder:30b` requires `--lane intel` and exact manifest `06c1097efce0431c2045fe7b2e5108366e43bee1b4603a7aded8f21689e90bca`. Default remains the 7B baseline. Download verification and a fresh resource/placement preflight must precede candidate evaluation. This option changes no fixtures, scoring rules or production settings.

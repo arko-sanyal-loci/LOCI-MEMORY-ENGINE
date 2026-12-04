@@ -30,6 +30,10 @@ jobs:
           LOCI_AGENT_REGISTRY: ${{ runner.temp }}/loci-ci-agents.json
           LOCI_FEEDBACK_PATH: ${{ runner.temp }}/loci-ci-feedback.jsonl
         run: python -m pytest -q
+      - name: Test local deployment tooling without GPU or network
+        run: |
+          python -m unittest discover -s tools/loci-local-deployment/tests -p 'test_*.py'
+          python -m unittest discover -s tools/loci-local-deployment/evaluation -p 'test_*.py'
       - name: Check committed visual guide
         run: python scripts/build_push_guide_pdf.py --check
       - name: Verify sealed TRS package and re-run its benchmarks
