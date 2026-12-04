@@ -42,7 +42,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-from loci_engine.unified_core import NonOffsettingGoodwillLedger
+from loci_engine.unified_core import NonOffsettingGoodwillLedger, validate_goodwill_input
 from loci_engine.unified_core import GoodwillEvent as _GoodwillEvent
 
 GoodwillEvent = _GoodwillEvent  # Public compatibility re-export
@@ -111,6 +111,7 @@ def register_method_version(
     Returns a summary dict for callers that want to log or assert.
     """
     day = current_day if current_day is not None else time.time() / 86400.0
+    _, day, _, _ = validate_goodwill_input(1.0, day)
     if method_id not in _REGISTRY:
         _REGISTRY[method_id] = MethodRecord(
             method_id=method_id,
@@ -147,6 +148,7 @@ def record_helped_outcome(
     so callers do not have to gate on registration.
     """
     day = current_day if current_day is not None else time.time() / 86400.0
+    delta, day, weight, is_formative = validate_goodwill_input(delta, day, weight, is_formative)
     if method_id not in _REGISTRY:
         register_method_version(method_id, description="", current_day=day)
     _REGISTRY[method_id].ledger.record_goodwill(
@@ -198,6 +200,7 @@ def record_root_cause_and_restore(
     match).
     """
     day = current_day if current_day is not None else time.time() / 86400.0
+    restoration_delta, day, _, _ = validate_goodwill_input(restoration_delta, day)
     if method_id not in _REGISTRY:
         register_method_version(method_id, description="", current_day=day)
 
