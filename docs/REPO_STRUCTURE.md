@@ -1,12 +1,18 @@
 # Billo Tech repository structure
 
-_Audit date: 2026-11-18. Account: `arko-sanyal-loci` (a GitHub **user** account, not an organization)._
+_Original inventory: 2026-11-18. Current-state check: 2026-12-04 against engine main `00af56e`. Account: `arko-sanyal-loci` (a GitHub **user** account)._
 
-This document records what exists today, what the target layout is, and the remaining steps.
-Steps marked **(owner)** need Arko to act in GitHub settings, because they cannot be undone
-from a pull request.
+The inventory and branch proposals below retain their original audit date; they are not a
+fresh claim about every repository or remote branch. The canonical engine is now
+[`arko-sanyal-loci/Loci-MemoryEngine`](https://github.com/arko-sanyal-loci/Loci-MemoryEngine).
+Section 5 records the current tracked-tree and license checks.
 
-## 1. Audit: what exists today
+Items marked **(owner)** concern settings or publication outside this PR. No repository
+archival, branch deletion, transfer or profile publication is performed here. Before further
+cleanup, account for unique commits, active sessions and deployed consumers; retain originals
+and useful history. Historical recommendations are not an execution authorization.
+
+## 1. Original repository inventory — 2026-11-18
 
 | Repository | Type | Default branch | State | Verdict |
 |---|---|---|---|---|
@@ -25,12 +31,12 @@ redirect READMEs readable while making them read-only and hiding them from the a
 
 ## 2. Target layout
 
-Three active repositories, one job each:
+Proposed roles for three primary repositories, not a count of current active repositories:
 
 ```
 arko-sanyal-loci (Billo Tech)
-├── LOCI-MEMORY-ENGINE   engine, coordination bus, Glassbox ledger, agents workspace
-├── arc                  local AI runtime and LOCI co-author (consumes the engine)
+├── Loci-MemoryEngine   engine, coordination bus, Glassbox ledger, agents workspace
+├── Arc                 local AI runtime and LOCI co-author (consumes the engine)
 └── loci-card-papers     published research (LOCI, CARD)
 ```
 
@@ -44,28 +50,33 @@ Because `arko-sanyal-loci` is a user account, the profile README lives in a repo
 exactly `arko-sanyal-loci` (an organization would use a `.github` repository instead). The ready
 content is in [`docs/profile/README.md`](profile/README.md).
 
-### Optional: a real `billo-tech` GitHub organization
+### Optional: a verified Billo Tech GitHub organization
 
-If Billo Tech should appear as a company rather than a person, create a free GitHub organization
-(for example `billo-tech`) and transfer the three active repositories into it. GitHub redirects
-old URLs after a transfer, but clones, CI badges and any hard-coded `arko-sanyal-loci/...` links
-should still be updated afterwards. This is a bigger, outward-facing change, so it is listed as a
-choice rather than a step.
+First establish whether Billo Tech already has a GitHub organization, its exact slug,
+and the controlling accounts. `billo-tech` is only an example name; ownership and
+availability have not been verified here. If a later organization transfer is chosen,
+review repository permissions, integrations, clones, badges and hard-coded URLs
+before making that change. No organization creation or repository transfer is part
+of this PR.
 
 ## 3. Naming conventions
 
-- Repository names: one casing style. The canonical repos currently mix `LOCI-MEMORY-ENGINE`
-  (upper) and `loci-card-papers` (lower). Renaming `LOCI-MEMORY-ENGINE` to `loci-memory-engine`
-  would make this consistent; GitHub keeps a redirect from the old name. **(owner, optional)**
-- Branches: `main` is the only long-lived branch. Feature work uses
-  `<area>/<short-description>` (e.g. `engine/heat-rescale`, `arc/hybrid-inference`), merged by
-  pull request and then deleted.
+- Use canonical names in new links: `Loci-MemoryEngine` and `Arc`. The old
+  `LOCI-MEMORY-ENGINE` / `loci-memory-engine` alias contains an extra hyphen;
+  this is more than a casing difference. Redirects currently work, but new links
+  should use the canonical repository rather than propose another rename.
+- Feature branches may use `<area>/<short-description>`, including current
+  `codex/*` and `research/*` work. Preserve branch history until its unique work,
+  pull request and active consumers are accounted for; cleanup is a separate task.
 - `loci-card-papers` uses `master`; switching its default to `main` would match the other two.
   **(owner, optional)**
 
-## 4. Branch cleanup in LOCI-MEMORY-ENGINE
+## 4. Historical branch-cleanup proposals — 2026-11-18
 
-| Branch | Notes | Proposed action |
+This is the old proposal, not a current stale-branch list. Newer `codex/*`, research and
+other session branches may contain active or unmerged work. No branch is deleted by this PR.
+
+| Branch | Original notes | Original proposed action |
 |---|---|---|
 | `main` | Canonical. | Keep. |
 | `reconcile` | Pending merge into `main` (open question about the cold storage substrate). | Decide and merge or close; do not delete until resolved. |
@@ -73,21 +84,26 @@ choice rather than a step.
 | `claude/gallant-cerf-ga088c` | Old agent session branch. | Review, then delete. |
 | `cursor/learning-loop-cycle-3012` | Old agent session branch. | Review, then delete. |
 
-`.github/workflows/ci.yml` also runs on pushes to `reconcile`; drop that once `reconcile` is merged.
+The original audit also noted a `reconcile` CI trigger. Recheck the actual current workflow
+and consumers before changing any trigger or branch.
 
-## 5. Root-level cleanup in LOCI-MEMORY-ENGINE (not done yet, needs sign-off)
+## 5. Current tracked-tree and license status — 2026-12-04
 
-- Seven `000N-*.patch` files at the root, four of them byte-identical duplicates (`_1`, `_2`
-  suffixes). Patch 0003 is fully applied on `main`; 0001 and 0002 no longer reverse cleanly, so
-  they were applied and then edited further, or only partly applied. Proposed: delete the four
-  duplicates now, and delete the three originals once someone confirms 0001 and 0002 landed.
-- About ten operational scripts at the root (`harden_vps.sh`, `node_sync.sh`,
-  `push_station0.sh`, `sync_to_remote.sh`, `gpu_governor.py`, ...). Proposed: move them to
-  `scripts/ops/`. This touches paths that systemd units or local cron jobs may reference, so it
-  should be checked on the machines first.
-- Two `*.stale-vulkan-*.bak` files in `architecture/` and `loci_engine/`. Proposed: delete.
-- `LICENSE.md` still contains the placeholder "[Specify your license here ...]". A license
-  needs to be chosen. **(owner)**
+At reviewed main `00af56e`:
+
+- The tracked root has no `000N-*.patch` files, and the previously identified
+  `*.stale-vulkan-*.bak` files are absent from the reviewed tree. Historical blobs
+  and local/ignored archives are separate from the current tracked layout.
+- Operational source scripts are under `scripts/ops/`. This check does not validate
+  installed systemd units, cron jobs or workstation/VPS paths; verify those consumers
+  before rollout. A source move is not proof of a healthy deployed service.
+- [`LICENSE.md`](../LICENSE.md) contains MIT terms, a third-party Ptyxis AGPL-3.0
+  research-component qualification, and a patent notice. It is not a placeholder.
+  Read that file for the actual component terms rather than applying a blanket
+  license assumption to every research artifact.
+- [PR #11](https://github.com/arko-sanyal-loci/Loci-MemoryEngine/pull/11) is an open,
+  unmerged draft proposing a licensing change. It does not replace main's current
+  terms. No licensing decision or license-file change is made in this PR.
 
 ## 6. Checklist
 
@@ -96,8 +112,9 @@ choice rather than a step.
 - [x] Papers README links point at canonical repos
 - [x] Arc README links point at canonical repos
 - [x] Profile README drafted (`docs/profile/README.md`)
+- [x] Profile README image/project URLs use canonical `Loci-MemoryEngine`
+- [x] Current license documented — MIT terms with research qualifications (`LICENSE.md`); PR #11 remains pending
+- [x] Tracked root cleanup checked; operational source scripts live in `scripts/ops/`; deployed consumers remain a separate check
 - [ ] **(owner)** Create the `arko-sanyal-loci/arko-sanyal-loci` repository for the profile README
-- [ ] **(owner)** Archive the five redirect repos; delete or archive the `docs` fork
-- [ ] **(owner)** Choose a license
-- [ ] Branch cleanup in `LOCI-MEMORY-ENGINE`
-- [ ] Root-level cleanup in `LOCI-MEMORY-ENGINE`
+- [ ] Review current redirect repositories, unique history and active consumers before deciding archival; no repository deletion or archival is performed here
+- [ ] Re-inventory branches and reconcile unique work, current PRs and active sessions before any cleanup; historical names above are not deletion instructions
