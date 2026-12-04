@@ -96,8 +96,9 @@ choice rather than a step.
 - [x] Papers README links point at canonical repos
 - [x] Arc README links point at canonical repos
 - [x] Profile README drafted (`docs/profile/README.md`)
+- [x] Profile README image URLs use lowercase repo name (`loci-memory-engine`)
+- [x] License chosen — MIT (`LICENSE.md`)
+- [x] Root-level cleanup — no stale `.patch` or `.bak` files; ops scripts live in `scripts/`
 - [ ] **(owner)** Create the `arko-sanyal-loci/arko-sanyal-loci` repository for the profile README
 - [ ] **(owner)** Archive the five redirect repos; delete or archive the `docs` fork
-- [ ] **(owner)** Choose a license
-- [ ] Branch cleanup in `LOCI-MEMORY-ENGINE`
-- [ ] Root-level cleanup in `LOCI-MEMORY-ENGINE`
+- [ ] Branch cleanup — `reconcile`, `arc/hybrid-inference-design`, `claude/gallant-cerf-ga088c`, `cursor/learning-loop-cycle-3012`, and multiple `claude/project-thread-*` and `codex/*` branches on remote; decide merge/close per branch then delete
