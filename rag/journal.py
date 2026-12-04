@@ -21,6 +21,10 @@ SCOPES = {"environment", "user"}
 TOKEN_RE = re.compile(r"^[a-z0-9][a-z0-9_.:-]{0,63}$")
 
 
+class JournalIntegrityError(RuntimeError):
+    """Stored evidence failed verification; do not derive or extend it."""
+
+
 class ConsentRequired(PermissionError):
     """Raised when profile data is written or read without active consent."""
 
@@ -94,7 +98,12 @@ class RagAppendixJournal:
     def close(self) -> None:
         self.conn.close()
 
+    def _require_integrity(self) -> None:
+        if not self.verify_chain()["valid"]:
+            raise JournalIntegrityError("journal evidence failed integrity verification")
+
     def _state(self, scope: str) -> tuple[bool, int]:
+        self._require_integrity()
         row = self.conn.execute(
             "SELECT event_type, consent_version FROM journal_events "
             "WHERE scope = ? AND event_type IN ('consent_granted', 'consent_revoked') "
@@ -114,6 +123,8 @@ class RagAppendixJournal:
         event_id = str(uuid.uuid4())
         self.conn.execute("BEGIN IMMEDIATE")
         try:
+            # Check again under the write lock, before extending the chain.
+            self._require_integrity()
             if require_active_consent:
                 state = self.conn.execute(
                     "SELECT event_type, consent_version FROM journal_events "
@@ -321,7 +332,12 @@ class RagAppendixJournal:
         rows = self.conn.execute("SELECT * FROM journal_events ORDER BY seq").fetchall()
         previous = GENESIS_HASH
         for row in rows:
-            payload = json.loads(row["payload_json"])
+            try:
+                payload = json.loads(row["payload_json"])
+                if type(payload) is not dict:
+                    raise ValueError("event payload must be an object")
+            except (ValueError, TypeError):
+                return {"valid": False, "entries": len(rows), "bad_seq": row["seq"]}
             body = {"event_id": row["event_id"], "event_type": row["event_type"],
                     "scope": row["scope"], "consent_version": row["consent_version"],
                     "occurred_at": row["occurred_at"], "payload": payload,
@@ -333,4 +349,4 @@ class RagAppendixJournal:
         return {"valid": True, "entries": len(rows), "tail_hash": previous}
 
 
-__all__ = ["ConsentRequired", "RagAppendixJournal"]
+__all__ = ["ConsentRequired", "JournalIntegrityError", "RagAppendixJournal"]

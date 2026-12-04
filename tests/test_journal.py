@@ -169,3 +169,38 @@ def test_updates_deletes_and_reopen_upgrade(tmp_path, recursive):
         assert journal.verify_chain()['entries'] == 2
     finally:
         journal.close()
+
+
+@pytest.mark.parametrize("payload", ['{"purpose":"changed"}', '{broken', '[]', 'null'])
+def test_damaged_history_blocks_profile_consent_and_extension(tmp_path, payload):
+    from rag.journal import JournalIntegrityError
+    journal = make_journal(tmp_path)
+    journal.grant_consent("user", occurred_at=1)
+    for at in (2, 3, 4):
+        journal.append_features("user", {"routine": "morning"}, source="fixture", occurred_at=at)
+    journal.build_profile("user", now=5)
+    # Simulate damaged legacy evidence, not an attacker-resistant trust anchor.
+    journal.conn.execute("DROP TRIGGER journal_events_no_update")
+    journal.conn.execute("UPDATE journal_events SET payload_json=? WHERE seq=1", (payload,))
+    journal.close()
+    journal = make_journal(tmp_path)
+    try:
+        before = [tuple(r) for r in journal.conn.execute("SELECT * FROM journal_events ORDER BY seq")]
+        assert journal.verify_chain() == {"valid": False, "entries": 5, "bad_seq": 1}
+        operations = [
+            journal.consent_status,
+            lambda: journal.get_profile("user"),
+            lambda: journal.build_profile("user", now=6),
+            lambda: journal.append_features("user", {"routine": "evening"}, source="fixture"),
+            lambda: journal.grant_consent("environment"),
+            lambda: journal.revoke_consent("user"),
+            # Internal append also checks while holding the write lock.
+            lambda: journal._append("feature_observation", "user", 1, {"features": {}}),
+        ]
+        for operation in operations:
+            with pytest.raises(JournalIntegrityError):
+                operation()
+            assert not journal.conn.in_transaction
+            assert [tuple(r) for r in journal.conn.execute("SELECT * FROM journal_events ORDER BY seq")] == before
+    finally:
+        journal.close()
