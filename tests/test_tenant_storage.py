@@ -35,6 +35,26 @@ class TenantStorageTests(unittest.TestCase):
             with self.assertRaises(IsolationError): store.get('x',personal_consent=consent)
             with self.assertRaises(IsolationError): self.store(scope='personal').get('x',personal_consent=consent)
         self.assertEqual(store.get('x',personal_consent=True),'private')
+    def test_revoked_consent_cannot_overwrite_existing_personal_record(self):
+        store=self.store(scope='personal')
+        store.put('record','preserved private text',personal_consent=True)
+        before=store.path.read_bytes()
+        for consent in (None,False,1,'true',{'allowed':True,'reason':'authorized'}):
+            with self.assertRaises(IsolationError):
+                store.put('record','unauthorized replacement',personal_consent=consent)
+            self.assertEqual(store.path.read_bytes(),before)
+        self.assertEqual(store.get('record',personal_consent=True),'preserved private text')
+
+    def test_foreign_bound_copy_rejects_write_without_changing_either_file(self):
+        original,foreign=self.store(),self.store('bob')
+        original.put('record','preserved original')
+        foreign.directory.mkdir(mode=0o700)
+        shutil.copyfile(original.path,foreign.path);foreign.path.chmod(0o600)
+        before_original=original.path.read_bytes();before_foreign=foreign.path.read_bytes()
+        with self.assertRaises(IsolationError):foreign.put('record','replacement')
+        self.assertEqual(original.path.read_bytes(),before_original)
+        self.assertEqual(foreign.path.read_bytes(),before_foreign)
+
     def test_identity_validation(self):
         for identity in (('', 'w','work'),('../alice','w','work'),('alice','/tmp','work'),('alice','w','public'),('alice',None,'work'),('a'*129,'w','work')):
             with self.assertRaises(IsolationError): Identity(*identity)

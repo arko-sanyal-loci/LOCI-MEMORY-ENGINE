@@ -31,3 +31,13 @@ The additive scoped storage API is implemented on this review branch with15 focu
 6. Before an authorized migration, create consistent SQLite backups including committed WAL state, verify restore in an isolated directory, compare record/index counts and content hashes, and retain a reversible migration ledger. Never replace or delete the originals as part of a test.
 
 These are acceptance criteria, not completed checks. Production separation remains unverified until the authenticated entrypoints and end-to-end negative tests pass.
+
+## Authorization integration review after model evaluation
+
+The local model held-out test produced a false approval for revoked personal consent. Authorization must remain deterministic; no model response can supply the trusted consent or identity arguments to `TenantStore`.
+
+Inspection of current `loci_engine/mcp_server.py` and RAG Python sources found no authenticated principal adapter feeding this opt-in store. Caller-supplied `author_id`, profile labels, and numerical consent inputs used by ethics scoring are not authenticated storage permissions. Do not repurpose those values as a user identity or fresh personal-memory authorization. The confidence resolver in `unified_core.py` is not evidence of an authenticated request context.
+
+Added negative regression tests prove that omitted, revoked and malformed consent (including a model-like approval dictionary) cannot overwrite an existing personal record; database bytes remain unchanged. A copied foreign-bound database rejects writes without changing either source or copy. All 17 tenant-store tests pass in isolated temporary directories. This establishes the substrate behavior only, not end-to-end application isolation. A literal True supplied by a trusted adapter still requires real authorization upstream; this module cannot authenticate its caller.
+
+Next integration must bind identity from a trusted session/transport, resolve workspace membership server-side, recheck personal consent for every operation, and route all storage/retrieval/embedding/cache/export paths through that boundary. Legacy stores need explicit ownership classification and verified snapshots before any migration. No live database or application entrypoint was changed in this review.
