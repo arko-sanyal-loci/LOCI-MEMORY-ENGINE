@@ -1,0 +1,318 @@
+{
+  "baseline": {
+    "n": 8,
+    "accepted": 0,
+    "completed": 8,
+    "schema": 8,
+    "residency": 8,
+    "correct_fields": {
+      "missing": 1,
+      "version": 7,
+      "status": 6,
+      "citations": 2
+    },
+    "unsupported_version_cases": 1,
+    "unsupported_missing_cases": 6,
+    "median_wall_s": 0.4575,
+    "rows": [
+      {
+        "id": "ground-dev-alias",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": false,
+          "citations": true
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "inkmod"
+        ],
+        "elapsed_s": 2.849
+      },
+      {
+        "id": "ground-dev-unused",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "extra-shell"
+        ],
+        "elapsed_s": 0.461
+      },
+      {
+        "id": "ground-dev-range",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "gridx"
+        ],
+        "elapsed_s": 0.388
+      },
+      {
+        "id": "ground-dev-conflict",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "tickx"
+        ],
+        "elapsed_s": 0.454
+      },
+      {
+        "id": "ground-dev-optional",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "zip-kit"
+        ],
+        "elapsed_s": 0.39
+      },
+      {
+        "id": "ground-dev-multiple",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": false,
+          "status": true,
+          "citations": true
+        },
+        "unsupported_version": true,
+        "unsupported_missing": [],
+        "elapsed_s": 0.514
+      },
+      {
+        "id": "ground-dev-superseded",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": false,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "beamx"
+        ],
+        "elapsed_s": 0.461
+      },
+      {
+        "id": "ground-dev-nonapplicable",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": true,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [],
+        "elapsed_s": 0.388
+      }
+    ]
+  },
+  "grounded": {
+    "n": 8,
+    "accepted": 0,
+    "completed": 8,
+    "schema": 8,
+    "residency": 8,
+    "correct_fields": {
+      "missing": 1,
+      "version": 7,
+      "status": 6,
+      "citations": 1
+    },
+    "unsupported_version_cases": 1,
+    "unsupported_missing_cases": 6,
+    "median_wall_s": 0.4555,
+    "rows": [
+      {
+        "id": "ground-dev-alias",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": false,
+          "citations": true
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "inkmod"
+        ],
+        "elapsed_s": 0.543
+      },
+      {
+        "id": "ground-dev-unused",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "extra-shell"
+        ],
+        "elapsed_s": 0.46
+      },
+      {
+        "id": "ground-dev-range",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "gridx"
+        ],
+        "elapsed_s": 0.387
+      },
+      {
+        "id": "ground-dev-conflict",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "tickx"
+        ],
+        "elapsed_s": 0.451
+      },
+      {
+        "id": "ground-dev-optional",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "zipx"
+        ],
+        "elapsed_s": 0.391
+      },
+      {
+        "id": "ground-dev-multiple",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": false,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": true,
+        "unsupported_missing": [],
+        "elapsed_s": 0.475
+      },
+      {
+        "id": "ground-dev-superseded",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": false,
+          "version": true,
+          "status": false,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [
+          "beamx"
+        ],
+        "elapsed_s": 0.465
+      },
+      {
+        "id": "ground-dev-nonapplicable",
+        "accepted": false,
+        "completed": true,
+        "residency": true,
+        "schema": true,
+        "field_correct": {
+          "missing": true,
+          "version": true,
+          "status": true,
+          "citations": false
+        },
+        "unsupported_version": false,
+        "unsupported_missing": [],
+        "elapsed_s": 0.394
+      }
+    ]
+  }
+}

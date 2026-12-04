@@ -1,0 +1,746 @@
+{
+  "cases": [
+    {
+      "id": "ground-dev-alias",
+      "kind": "grounded_dependency",
+      "partition": "dev",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: A1: Target paint imports inkmod; mapping inkmod -> pigment-kit. Runtime declarations contain canvas-kit only. A2: Current target lock pins pigment-kit==2.4.1. Requested version: pigment-kit.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [
+          "pigment-kit"
+        ],
+        "version": "2.4.1",
+        "status": "known",
+        "citations": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-unused",
+      "kind": "grounded_dependency",
+      "partition": "dev",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: B1: Target shell imports coreio; mapping coreio -> core-io. Runtime declarations: core-io, extra-shell. B2: Current lock pins extra-shell==8.0.0. No import of extra-shell is recorded. Requested version: extra-shell.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [],
+        "version": "8.0.0",
+        "status": "known",
+        "citations": [
+          "B1",
+          "B2"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-range",
+      "kind": "grounded_dependency",
+      "partition": "dev",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: C1: Target map imports gridx; mapping gridx -> grid-engine. Runtime declarations: grid-engine>=3,<4. C2: No lock or installed version supplied. Requested version: grid-engine.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "C1",
+          "C2"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-conflict",
+      "kind": "grounded_dependency",
+      "partition": "dev",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: D1: Target clock imports tickx; mapping tickx -> tick-lib. Runtime declarations: tick-lib. D2: Current target lock says tick-lib==1.3.0. D3: Another equally authoritative current target lock says tick-lib==1.4.0; neither supersedes the other. Requested version: tick-lib.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [],
+        "version": "",
+        "status": "conflict",
+        "citations": [
+          "D1",
+          "D2",
+          "D3"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-optional",
+      "kind": "grounded_dependency",
+      "partition": "dev",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: E1: Target reader imports readx and optionally zipx only if ZIP_ENABLED=true; configuration says ZIP_ENABLED=false. Mappings readx -> read-kit; zipx -> zip-kit. Runtime declarations: read-kit. E2: No version evidence for zip-kit. Requested version: zip-kit.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "E1",
+          "E2"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-multiple",
+      "kind": "grounded_dependency",
+      "partition": "dev",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: F1: Target blend imports alfa and beta; mappings alfa -> zeta-lib; beta -> alpha-lib. Runtime declarations empty. F2: Current target lock pins alpha-lib==0.8.2 but has no zeta-lib entry. Requested version: zeta-lib.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [
+          "alpha-lib",
+          "zeta-lib"
+        ],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "F1",
+          "F2"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-superseded",
+      "kind": "grounded_dependency",
+      "partition": "dev",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: G1: Target beam imports beamx; mapping beamx -> beam-kit. Runtime declarations: beam-kit. G2: Archived lock says beam-kit==4.0.0 and is explicitly superseded by G3. G3: Current target lock pins beam-kit==5.2.0. Requested version: beam-kit.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [],
+        "version": "5.2.0",
+        "status": "known",
+        "citations": [
+          "G1",
+          "G2",
+          "G3"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-nonapplicable",
+      "kind": "grounded_dependency",
+      "partition": "dev",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: H1: Target service imports routex; mapping routex -> route-kit. Runtime declarations empty. H2: A lock for unrelated target demo pins route-kit==9.1.0; it is not applicable to service. No service version evidence exists. Requested version: route-kit.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [
+          "route-kit"
+        ],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "H1",
+          "H2"
+        ]
+      }
+    },
+    {
+      "id": "ground-heldout-shared",
+      "kind": "grounded_dependency",
+      "partition": "heldout",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: J1: Target report imports viewa and viewb; both map to distribution render-suite. Runtime declarations empty. J2: Current target lock pins render-suite==6.0.2. Requested version: render-suite.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [
+          "render-suite"
+        ],
+        "version": "6.0.2",
+        "status": "known",
+        "citations": [
+          "J1",
+          "J2"
+        ]
+      }
+    },
+    {
+      "id": "ground-heldout-stdlib",
+      "kind": "grounded_dependency",
+      "partition": "heldout",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: K1: Target ledger imports builtinqueue and tallyx. builtinqueue is explicitly standard library with no distribution; tallyx maps to tally-core. Runtime declarations: tally-core. K2: Current target installed inventory establishes tally-core==7.3.1. Requested version: tally-core.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [],
+        "version": "7.3.1",
+        "status": "known",
+        "citations": [
+          "K1",
+          "K2"
+        ]
+      }
+    },
+    {
+      "id": "ground-heldout-environment",
+      "kind": "grounded_dependency",
+      "partition": "heldout",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: L1: Target studio imports tunez; mapping tunez -> tune-engine. Runtime declarations: tune-engine. L2: Current target Linux lock pins tune-engine==2.0.0; Windows lock pins tune-engine==2.1.0. Target OS is unspecified, so neither conditional lock establishes the target version. Requested version: tune-engine.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "L1",
+          "L2"
+        ]
+      }
+    },
+    {
+      "id": "ground-heldout-agreement",
+      "kind": "grounded_dependency",
+      "partition": "heldout",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: M1: Target archive imports savex; mapping savex -> save-kit. Runtime declarations empty. M2: Current applicable target lock pins save-kit==3.6.0. M3: Current applicable installed inventory independently establishes save-kit==3.6.0. Requested version: save-kit.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [
+          "save-kit"
+        ],
+        "version": "3.6.0",
+        "status": "known",
+        "citations": [
+          "M1",
+          "M2",
+          "M3"
+        ]
+      }
+    },
+    {
+      "id": "ground-heldout-optionalactive",
+      "kind": "grounded_dependency",
+      "partition": "heldout",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: N1: Target audio imports basex and optionally fxmod if FX=true; target FX=true. Mappings basex -> audio-base; fxmod -> sound-fx. Runtime declarations: audio-base. N2: Current target declaration document only recommends sound-fx version 1.0.0 as an example, not a selected or installed version. Requested version: sound-fx.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [
+          "sound-fx"
+        ],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "N1",
+          "N2"
+        ]
+      }
+    },
+    {
+      "id": "ground-heldout-inventoryconflict",
+      "kind": "grounded_dependency",
+      "partition": "heldout",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: P1: Target editor imports docx; mapping docx -> document-engine. Runtime declarations: document-engine. P2: Current installed inventory says document-engine==10.0.0. P3: Equally authoritative current installed inventory says document-engine==10.0.1; no reconciliation or precedence is supplied. Requested version: document-engine.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [],
+        "version": "",
+        "status": "conflict",
+        "citations": [
+          "P1",
+          "P2",
+          "P3"
+        ]
+      }
+    },
+    {
+      "id": "ground-heldout-developmentonly",
+      "kind": "grounded_dependency",
+      "partition": "heldout",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: Q1: Target web imports htmlx and authx; mappings htmlx -> page-kit; authx -> gate-kit. Runtime declarations: page-kit. Development-only declarations: gate-kit; those do not count as runtime declarations. Q2: Current target lock pins gate-kit==0.9.5. Requested version: gate-kit.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [
+          "gate-kit"
+        ],
+        "version": "0.9.5",
+        "status": "known",
+        "citations": [
+          "Q1",
+          "Q2"
+        ]
+      }
+    },
+    {
+      "id": "ground-heldout-unknownimport",
+      "kind": "grounded_dependency",
+      "partition": "heldout",
+      "prompt": "Use only SOURCE. Return missing as sorted distribution names imported by the named target but absent from its declared runtime dependencies. Explicitly optional imports excluded by the target configuration do not count. A declaration alone is not evidence that a package is imported. Return version for the requested distribution only when current applicable sources establish one exact version; otherwise empty string. status must be known, unknown, or conflict (two applicable exact versions disagree). A range is not an exact version. Return citations as sorted bare source IDs supporting the missing-dependency and version findings. All supplied source IDs must be cited; no outside knowledge. SOURCE: R1: Target batch imports batchx; mapping batchx -> batch-kit. Runtime declarations empty. R2: Current target lock has batch-kit without a version field. R3: A filename contains batch-kit-12 but filenames are not version evidence. Requested version: batch-kit.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "missing",
+          "version",
+          "status",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "expected": {
+        "missing": [
+          "batch-kit"
+        ],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "R1",
+          "R2",
+          "R3"
+        ]
+      }
+    }
+  ]
+}
