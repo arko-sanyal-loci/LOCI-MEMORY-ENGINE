@@ -1,0 +1,37 @@
+{
+  "source_hashes": {
+    "ethical_core.py": "18091c6ca15ce0ad534219f620f285cd1e5eca0f6008d77ce2eef0558609f759",
+    "unified_core.py": "0668d83b2cb03d66e642c86ac7cea3fad2d70dc85ac7401b23f63166fb7c8c56",
+    "goodwill.py": "3330588a70a547e60108e418e8abbaed42aff3f95582f1057e5b0d5804310b20",
+    "mcp_server.py": "3dfa6ea8a7bce21295882a8f47061057d93a581a99ca7578641e9ef1d2bec1f2"
+  },
+  "debt_constructor_allows_negative": -1,
+  "allocator": {
+    "allocations": [
+      {
+        "label": "gratitude_claim",
+        "debt_of_gratitude": 100,
+        "harm_severity_if_unmet": 0,
+        "resource_ask": 0.8,
+        "_score": 100.0,
+        "allocated": 0.8
+      },
+      {
+        "label": "urgent_need",
+        "debt_of_gratitude": 0,
+        "harm_severity_if_unmet": 9,
+        "resource_ask": 0.8,
+        "_score": 9.0,
+        "allocated": 0.09999999999999998
+      }
+    ],
+    "self_capacity_remaining": 0.1,
+    "reserve_floor_respected": true
+  },
+  "repeated_unidentified_goodwill": {
+    "first": 0.7615941559557649,
+    "second": 0.9640275800758169
+  },
+  "legacy_rpc_method_exists": false,
+  "limits": "Synthetic readonly module probes; no service, actual allocation, private data or RPC invocation"
+}
