@@ -526,10 +526,142 @@ def outcome_trajectory(
     return tuple(points)
 
 
+@dataclass(frozen=True)
+class OutcomeForecastPoint:
+    """Model uncertainty, not an empirically calibrated prediction interval."""
+
+    binding: OutcomeBinding
+    origin: float
+    horizon: float
+    at: float
+    forecast_mean: float
+    model_standard_deviation: float
+    outcome_standard_deviation: float
+    envelope_lower: float
+    envelope_upper: float
+    envelope_sd_multiplier: float
+    retained_history_weight: float
+    horizon_evidence_support: Optional[float]
+    leave_one_out_influence: float
+    observed_count: int
+    excluded_future_count: int
+    estimated: bool
+    float_support_adjusted: bool
+    origin_float_endpoint_adjusted: bool
+    origin_underflowed_evidence_count: int
+    leave_one_out_float_endpoint_adjusted: bool
+    leave_one_out_underflow_detected: bool
+    calibrated: bool = False
+
+
+def outcome_forecast(
+    binding: OutcomeBinding,
+    observations: Sequence[VerifiedOutcome],
+    *,
+    origin: float,
+    horizons: Sequence[float],
+    evidence_tau: float,
+    forecast_tau: float,
+    prior_positive: float = 1.0,
+    prior_negative: float = 1.0,
+    envelope_sd_multiplier: float = 2.0,
+) -> tuple[OutcomeForecastPoint, ...]:
+    """Freeze the origin; widen uncertainty and discount future evidence support.
+
+    This is an opt-in, uncalibrated uncertainty model, not a learned behavioral
+    trend or an authorization/workflow gate. Future outcomes never enter the
+    origin posterior or its sensitivity check. Unknown support stays None.
+
+    Let mu0,vB be the origin Beta-model mean/variance and e the maximum change
+    in mu0 when one included observation is omitted. No row is removed from
+    the actual origin posterior. The convention e-as-contamination-weight is
+    a disclosed sensitivity heuristic, not an estimated real outlier rate.
+    A mean-preserving mixture of the Beta posterior with Bernoulli(mu0) gives
+    v0=(1-e)*vB+e*mu0*(1-mu0). At horizon h use w=tau/(tau+h) and mix that
+    distribution with Bernoulli(0.5), representing an unknown future regime:
+      mu_h=w*mu0+(1-w)*0.5
+      V_h=w*v0+(1-w)*0.25+w*(1-w)*(mu0-0.5)**2.
+    V_h is nondecreasing because v0<=mu0*(1-mu0). The separate support index
+    is w*E/(prior_positive+prior_negative+E)*(1-e), nonincreasing with h.
+    Floating-point saturation can give equal adjacent values; adjustment is
+    disclosed, not represented as extra precision. Unrepresentable retention
+    underflow or time overflow rejects rather than asserting a zero belief.
+
+    The displayed +/-k model-SD envelope has NO nominal coverage guarantee.
+    Future Bernoulli outcome variance is reported separately from uncertainty
+    about its latent correctness rate. Forecast timescale, sensitivity heuristic,
+    independence/weighting and interval coverage need rolling-origin backtests.
+    There is no inference about a whole person, consciousness or a moral label.
+    """
+    origin = _outcome_number(origin, "origin")
+    evidence_tau = _outcome_number(evidence_tau, "evidence_tau", positive=True)
+    forecast_tau = _outcome_number(forecast_tau, "forecast_tau", positive=True)
+    multiplier = _outcome_number(envelope_sd_multiplier, "envelope multiplier", positive=True)
+    rows = tuple(observations)
+    if len(rows) > 512:
+        raise ValueError("forecast sensitivity requires a bounded reviewed window of at most512 outcomes")
+    steps = tuple(_outcome_number(h, "forecast horizon") for h in horizons)
+    if any(h < 0 for h in steps) or any(b <= a for a,b in zip(steps,steps[1:])):
+        raise ValueError("nonnegative strictly increasing horizons required")
+    # Validate every binding/receipt/duplicate even if it belongs to the future.
+    base = outcome_trajectory(binding, rows, times=[origin], tau=evidence_tau,
+                              prior_positive=prior_positive, prior_negative=prior_negative)[0]
+    known = tuple(r for r in rows if r.observed_at <= origin)
+    mu0 = base.confidence
+    influence = 0.0
+    loo_adjusted = loo_underflow = False
+    for i in range(len(known)):
+        omitted = outcome_trajectory(binding, known[:i]+known[i+1:], times=[origin],
+                                     tau=evidence_tau, prior_positive=prior_positive,
+                                     prior_negative=prior_negative)[0]
+        influence = max(influence, abs(mu0-omitted.confidence))
+        loo_adjusted = loo_adjusted or omitted.float_endpoint_adjusted
+        loo_underflow = loo_underflow or omitted.underflowed_evidence_count>0
+    # The mean-preserving contamination mixture has valid bounded moments.
+    mean_bound = mu0*(1.0-mu0)
+    v_beta = min(mean_bound, base.uncertainty_standard_deviation**2)
+    v0 = (1.0-influence)*v_beta + influence*mean_bound
+    scale = max(float(prior_positive),float(prior_negative),base.effective_evidence)
+    strength = (base.effective_evidence/scale) / (
+        float(prior_positive)/scale+float(prior_negative)/scale+base.effective_evidence/scale)
+    points = []
+    for horizon in steps:
+        at = origin+horizon
+        if not math.isfinite(at) or (horizon>0 and at<=origin):
+            raise ValueError("forecast time cannot be represented; use appropriate units")
+        if horizon <= forecast_tau:
+            retention = 1.0/(1.0+horizon/forecast_tau)
+        else:
+            ratio = forecast_tau/horizon
+            retention = ratio/(1.0+ratio)
+        if retention <= 0:
+            raise ValueError("forecast retention underflow; use appropriate horizon units")
+        unknown = 1.0-retention
+        mean = retention*mu0 + unknown*.5
+        variance = (retention*v0 + unknown*.25
+                    + retention*unknown*(mu0-.5)**2)
+        sd = math.sqrt(max(0.0,variance))
+        radius = multiplier*sd
+        if not math.isfinite(radius):
+            raise ValueError("forecast envelope exceeds finite range")
+        support, adjusted = None, False
+        if base.estimated:
+            support = retention*strength*(1.0-influence)
+            adjusted = support<=0 or support>=1
+            support = max(math.nextafter(0.0,1.0),min(math.nextafter(1.0,0.0),support))
+        points.append(OutcomeForecastPoint(
+            binding,origin,horizon,at,mean,sd,math.sqrt(mean*(1.0-mean)),
+            max(0.0,mean-radius),min(1.0,mean+radius),multiplier,retention,support,
+            influence,len(known),len(rows)-len(known),base.estimated,adjusted,
+            base.float_endpoint_adjusted,base.underflowed_evidence_count,
+            loo_adjusted,loo_underflow))
+    return tuple(points)
+
+
 __all__ = [
     "BASE_TAU", "TAU_OOC", "QUERY_TYPE_TAU", "MRR_TARGETS", "ConfidenceTracker",
     "GateDecision", "classify_query_type", "confidence_multiplier", "confidence_tau",
     "dynamic_tau", "era_temperature", "era_vote", "evaluate_mrr", "reciprocal_rank",
     "shape_tau", "top_z_score", "OutcomeBinding", "VerifiedOutcome",
-    "OutcomeTrajectoryPoint", "outcome_trajectory",
+    "OutcomeTrajectoryPoint", "outcome_trajectory", "OutcomeForecastPoint", "outcome_forecast",
 ]
