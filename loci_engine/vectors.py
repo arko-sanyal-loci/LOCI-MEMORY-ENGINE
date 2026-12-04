@@ -384,6 +384,66 @@ class VectorStore:
                 )
             return results
 
+    def neighbors(self, results: list[dict], window: int = 1) -> list[dict]:
+        """Read positional neighbors from the same bound index/source/page.
+
+        Hydrate seed metadata by stored ID; caller metadata cannot redirect the
+        expansion. Limits bound inputs/returned rows, not SQL scans or text bytes.
+        This is positional locality, not semantic relevance or user authorization.
+        Like query(), private connection nesting is unsupported.
+        """
+        if type(window) is not int or not 0 <= window <= 8:
+            raise ValueError("window must be an integer within 0..8")
+        if type(results) not in (list, tuple) or len(results) > 64:
+            raise ValueError("at most64 seed records required")
+        ids = []
+        for item in results:
+            if type(item) is not dict or type(item.get("id")) is not str or not 1 <= len(item["id"]) <= 512:
+                raise ValueError("bounded stored seed IDs required")
+            ids.append(item["id"])
+        ids = tuple(dict.fromkeys(ids))
+        with self._conn:
+            self._conn.execute("BEGIN")
+            self._check_index_manifest()
+            if window == 0 or not ids:
+                return []
+            known, expanded = set(ids), []
+            for seed in ids:
+                stored = self._conn.execute("SELECT metadata FROM chunk_meta WHERE chunk_id=?", (seed,)).fetchone()
+                if stored is None:
+                    continue
+                metadata = json.loads(stored[0])
+                if type(metadata) is not dict:
+                    continue
+                source, page, start = metadata.get("source"), metadata.get("page", 0), metadata.get("start_index")
+                if (type(source) is not str or not source or type(page) is not int or not 0 <= page <= 2**63-1
+                        or type(start) is not int or not 0 <= start <= 2**63-1):
+                    continue
+                common = (
+                    "SELECT chunk_id,text,metadata,heat FROM chunk_meta "
+                    "WHERE json_type(metadata,'$.source')='text' AND json_extract(metadata,'$.source')=? "
+                    "AND (json_type(metadata,'$.page') IS NULL OR json_type(metadata,'$.page')='integer') "
+                    "AND typeof(COALESCE(json_extract(metadata,'$.page'),0))='integer' "
+                    "AND COALESCE(json_extract(metadata,'$.page'),0)=? "
+                    "AND json_type(metadata,'$.start_index')='integer' "
+                    "AND typeof(json_extract(metadata,'$.start_index'))='integer' "
+                    "AND json_extract(metadata,'$.start_index')>=0 "
+                    "AND json_extract(metadata,'$.start_index') {operator} ? "
+                    "ORDER BY json_extract(metadata,'$.start_index') {direction},chunk_id {direction} LIMIT ?"
+                )
+                before = self._conn.execute(common.format(operator="<", direction="DESC"),
+                                            (source, page, start, window)).fetchall()
+                after = self._conn.execute(common.format(operator=">", direction="ASC"),
+                                           (source, page, start, window)).fetchall()
+                for chunk_id, text, encoded, heat in [*reversed(before), *after]:
+                    if chunk_id in known:
+                        continue
+                    expanded.append({"id": chunk_id, "text": text, "metadata": json.loads(encoded),
+                                     "heat": heat if heat is not None else DEFAULT_CHUNK_HEAT,
+                                     "relation": "adjacent_chunk", "relative_to": seed})
+                    known.add(chunk_id)
+            return expanded
+
     def count(self) -> int:
         """Number of stored chunks."""
         with self._conn:
