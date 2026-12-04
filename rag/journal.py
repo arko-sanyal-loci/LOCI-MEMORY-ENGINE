@@ -41,7 +41,9 @@ class RagAppendixJournal:
 
     Consent is off by default. A new consent period gets a new version so old
     evidence is not silently reused after consent is withdrawn and later renewed.
-    Updates and deletes to journal entries are rejected by SQLite triggers.
+    Updates, deletes and insert collisions are rejected by SQLite triggers.
+    These guards are not a same-UID/root security boundary. Caller identity and
+    authenticated consent integration remain the hosting application's duty.
     """
 
     def __init__(self, path: str, *, half_life_days: float = 30.0) -> None:
@@ -66,6 +68,18 @@ class RagAppendixJournal:
             );
             CREATE INDEX IF NOT EXISTS idx_journal_scope_type_seq
                 ON journal_events(scope, event_type, seq);
+            -- REPLACE may skip DELETE triggers with recursive_triggers=OFF.
+            -- seq is INTEGER PRIMARY KEY: rowid/_rowid_/oid all alias it.
+            -- Check every unique constraint before SQLite resolves conflicts.
+            CREATE TRIGGER IF NOT EXISTS journal_events_no_collision
+                BEFORE INSERT ON journal_events
+                WHEN EXISTS (
+                    SELECT 1 FROM journal_events
+                    WHERE seq = NEW.seq OR event_id = NEW.event_id
+                        OR event_hash = NEW.event_hash
+                ) BEGIN
+                    SELECT RAISE(ABORT, 'journal is append-only');
+                END;
             CREATE TRIGGER IF NOT EXISTS journal_events_no_update
                 BEFORE UPDATE ON journal_events BEGIN
                     SELECT RAISE(ABORT, 'journal is append-only');

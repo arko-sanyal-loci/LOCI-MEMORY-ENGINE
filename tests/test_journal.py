@@ -116,3 +116,56 @@ def test_audio_video_adapter_requires_environment_consent_and_drops_text(tmp_pat
         assert journal.verify_chain()["valid"] is True
     finally:
         journal.close()
+
+
+@pytest.mark.parametrize('recursive', [0, 1])
+@pytest.mark.parametrize('collision', ['seq', 'rowid', '_rowid_', 'oid', 'event_id', 'event_hash'])
+def test_replace_unique_collision_preserves_exact_history(tmp_path, recursive, collision):
+    journal = make_journal(tmp_path)
+    try:
+        journal.grant_consent('user', occurred_at=100)
+        journal.append_features('user', {'routine': 'morning'}, source='fixture', occurred_at=101)
+        before = [tuple(row) for row in journal.conn.execute('SELECT * FROM journal_events ORDER BY seq')]
+        chain = journal.verify_chain()
+        row = dict(journal.conn.execute('SELECT * FROM journal_events ORDER BY seq LIMIT 1').fetchone())
+        # All other unique values differ, so each individual constraint is exercised.
+        values = dict(row, seq=999, event_id='different-event', event_hash='different-hash', payload_json='{}')
+        if collision in ('seq','rowid','_rowid_','oid'):
+            values.pop('seq')
+            values[collision] = row['seq']
+        else:
+            values[collision] = row[collision]
+        journal.conn.execute(f'PRAGMA recursive_triggers={recursive}')
+        for operation in ('INSERT OR REPLACE', 'REPLACE', 'INSERT OR IGNORE'):
+            with pytest.raises(sqlite3.IntegrityError, match='append-only'):
+                journal.conn.execute(f"{operation} INTO journal_events ({','.join(values)}) VALUES ({','.join('?' for _ in values)})", tuple(values.values()))
+            assert [tuple(r) for r in journal.conn.execute('SELECT * FROM journal_events ORDER BY seq')] == before
+            assert journal.verify_chain() == chain
+        # A rejected collision does not poison legitimate subsequent appends.
+        journal.append_features('user', {'routine': 'evening'}, source='fixture', occurred_at=102)
+        assert journal.verify_chain()['valid']
+        assert journal.verify_chain()['entries'] == 3
+    finally:
+        journal.close()
+
+
+@pytest.mark.parametrize('recursive', [0, 1])
+def test_updates_deletes_and_reopen_upgrade(tmp_path, recursive):
+    journal = make_journal(tmp_path)
+    journal.grant_consent('user', occurred_at=100)
+    # Simulate an earlier schema without the new guard, then reopen normally.
+    journal.conn.execute('DROP TRIGGER journal_events_no_collision')
+    journal.close()
+    journal = make_journal(tmp_path)
+    try:
+        journal.conn.execute(f'PRAGMA recursive_triggers={recursive}')
+        before = journal.verify_chain()
+        for sql in ('UPDATE journal_events SET payload_json=\'{}\'', 'DELETE FROM journal_events', 'INSERT OR REPLACE INTO journal_events SELECT * FROM journal_events'):
+            with pytest.raises(sqlite3.IntegrityError, match='append-only'):
+                journal.conn.execute(sql)
+            assert journal.verify_chain() == before
+        journal.revoke_consent('user', occurred_at=101)
+        assert journal.verify_chain()['valid']
+        assert journal.verify_chain()['entries'] == 2
+    finally:
+        journal.close()
