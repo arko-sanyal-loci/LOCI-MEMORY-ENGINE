@@ -104,14 +104,23 @@ class TenantAccess:
         except Exception as exc:
             raise AccessDenied('authorization unavailable') from exc
 
-    def get(self, credential, workspace, scope, record_id):
-        return self._store(credential,workspace,scope,'get').get(record_id,personal_consent=scope=='personal')
+    def authorized_identity(self, credential, workspace, scope, operation):
+        """Fresh authorization without opening/creating storage."""
+        return self._store(credential,workspace,scope,operation).identity
 
-    def history(self, credential, workspace, scope, record_id):
-        return self._store(credential,workspace,scope,'history').history(record_id,personal_consent=scope=='personal')
+    def _bound_store(self, credential, workspace, scope, operation, expected_identity):
+        store = self._store(credential,workspace,scope,operation)
+        if expected_identity is not None and store.identity != expected_identity:
+            raise AccessDenied('authenticated identity changed')
+        return store
 
-    def put(self, credential, workspace, scope, record_id, value, **kwargs):
-        # Only parent concurrency control is accepted; callers cannot inject consent.
+    def get(self, credential, workspace, scope, record_id, *, expected_identity=None):
+        return self._bound_store(credential,workspace,scope,'get',expected_identity).get(record_id,personal_consent=scope=='personal')
+
+    def history(self, credential, workspace, scope, record_id, *, expected_identity=None):
+        return self._bound_store(credential,workspace,scope,'history',expected_identity).history(record_id,personal_consent=scope=='personal')
+
+    def put(self, credential, workspace, scope, record_id, value, *, expected_identity=None, **kwargs):
         if set(kwargs) - {'expected_parent'}:
             raise AccessDenied('unsupported write options')
-        return self._store(credential,workspace,scope,'put').put(record_id,value,personal_consent=scope=='personal',**kwargs)
+        return self._bound_store(credential,workspace,scope,'put',expected_identity).put(record_id,value,personal_consent=scope=='personal',**kwargs)
