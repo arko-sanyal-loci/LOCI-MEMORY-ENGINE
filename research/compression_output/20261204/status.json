@@ -1,0 +1,10 @@
+{
+  "state": "blocked-before-inference",
+  "recorded_at": "2026-12-04T19:53:38.955559+00:00",
+  "attempted_calls": 0,
+  "completed_calls": 0,
+  "protocol_sha256": "696aed8604c8ad14ca184ebc726328905b5987843a528bca791de399bd285166",
+  "reason": "Workstation reverse SSH forwarding port was refused before the remote run directory could be created. No worker was copied or executed.",
+  "production_admission": false,
+  "accuracy_loss_estimated": false
+}
