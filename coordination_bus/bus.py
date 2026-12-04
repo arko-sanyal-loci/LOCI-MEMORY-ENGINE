@@ -15,10 +15,11 @@ from dataclasses import dataclass, replace
 from contextlib import contextmanager
 from functools import wraps
 from pathlib import PurePosixPath
-from typing import Any, Mapping, Protocol
+from typing import Any, Callable, Mapping, Protocol
 
 SCHEMA = "loci.task.v2"
 MAX_PAYLOAD = 16_384
+TARGET_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$", re.ASCII)
 PROJECT_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?$")
 EVENTS = frozenset({"task.created", "task.claimed", "task.heartbeat", "task.completed",
@@ -58,14 +59,16 @@ class ReviewGateError(CoordinationError):
 
 class CommittedDeliveryError(CoordinationError):
     """SQLite committed; external sink outcome is unknown. Reconcile, never replay blindly."""
-    def __init__(self, event: EventEnvelope):
+    def __init__(self, event: EventEnvelope, target_id: str | None = None):
         self.committed = True
         self.delivery_unknown = True
         self.event_id = event.event_id
         self.task_id = event.task_id
         self.project_id = event.project_id
+        self.target_id = target_id
         super().__init__(f"committed but delivery unknown: event_id={event.event_id} "
-                         f"task_id={event.task_id} project_id={event.project_id}; reconcile before retry")
+                         f"task_id={event.task_id} project_id={event.project_id} "
+                         f"target_id={target_id}; reconcile before retry")
 
 
 def _atomic(fn):
@@ -221,11 +224,17 @@ class MemorySink(Protocol):
 
 
 class SecureEventBus:
-    def __init__(self, db_path: str = ":memory:", *, memory_sink: MemorySink | None = None):
+    def __init__(self, db_path: str = ":memory:", *, memory_sink: MemorySink | None = None,
+                 delivery_target: str | None = None):
+        if delivery_target is not None:
+            self._validate_target(delivery_target)
+            if not callable(getattr(memory_sink, "record_event", None)):
+                raise CoordinationError("tracked delivery requires callable memory_sink.record_event")
+        self.delivery_target = delivery_target
         self._lock = threading.RLock()
         self._transaction_depth = 0
         self._rollback_only = False
-        self._pending_sinks: list[tuple[MemorySink, EventEnvelope]] = []
+        self._pending_sinks: list[tuple[Callable, EventEnvelope, str | None]] = []
         self.db = sqlite3.connect(db_path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
@@ -247,6 +256,13 @@ class SecureEventBus:
                 UNIQUE(project_id, sender_agent, sequence)
             );
             CREATE INDEX IF NOT EXISTS events_project_sequence ON events(project_id, sequence);
+            CREATE TABLE IF NOT EXISTS coordination_outbox (
+                event_id TEXT PRIMARY KEY REFERENCES events(event_id),
+                target_id TEXT NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('pending','attempting','callback_returned','unknown')),
+                created_at REAL NOT NULL, attempted_at REAL, finished_at REAL,
+                updated_at REAL NOT NULL
+            );
         """.split(";"):
                 if statement.strip():
                     self.db.execute(statement)
@@ -288,11 +304,67 @@ class SecureEventBus:
                     self._pending_sinks = []
                     self._rollback_only = False
         # No SQL transaction or instance lock is held across external callbacks.
-        for sink, event in callbacks:
+        for callback, event, target in callbacks:
+            self._deliver_callback(callback, event, target)
+
+    @staticmethod
+    def _validate_target(target_id):
+        if type(target_id) is not str or not TARGET_RE.fullmatch(target_id):
+            raise CoordinationError("delivery target requires an ASCII stable ID of 1..128 characters")
+
+    @staticmethod
+    def _delivery_time():
+        now = time.time()
+        if type(now) not in (int, float) or not math.isfinite(now):
+            raise CoordinationError("finite delivery timestamp required")
+        return now
+
+    def _delivery_transition(self, event_id, target_id, previous, status):
+        with self._transaction():
+            now = self._delivery_time()
+            timestamp = "attempted_at" if status == "attempting" else "finished_at"
+            updated = self.db.execute(
+                f"UPDATE coordination_outbox SET status=?, {timestamp}=?, updated_at=? "
+                "WHERE event_id=? AND target_id=? AND status=?",
+                (status, now, now, event_id, target_id, previous)).rowcount
+            if updated != 1:
+                raise CoordinationError("delivery state transition not admitted; reconcile")
+
+    def _deliver_callback(self, callback, event, target_id):
+        """No dispatcher/retry: a crash marker or uncertainty requires external reconciliation."""
+        if target_id is not None:
             try:
-                sink.record_event(event)
+                self._delivery_transition(event.event_id, target_id, "pending", "attempting")
             except Exception as exc:
-                raise CommittedDeliveryError(event) from exc
+                # The event already committed. Never invoke without a committed attempt marker.
+                raise CommittedDeliveryError(event, target_id) from exc
+        try:
+            callback(event)
+        except Exception as exc:
+            if target_id is not None:
+                try:
+                    self._delivery_transition(event.event_id, target_id, "attempting", "unknown")
+                except Exception as tracking_exc:
+                    raise CommittedDeliveryError(event, target_id) from tracking_exc
+            raise CommittedDeliveryError(event, target_id) from exc
+        if target_id is not None:
+            try:
+                self._delivery_transition(event.event_id, target_id, "attempting", "callback_returned")
+            except Exception as exc:
+                raise CommittedDeliveryError(event, target_id) from exc
+
+    @_serialized
+    def delivery_record(self, event_id: str, *, target_id: str) -> dict[str, Any] | None:
+        """Exact-target tracking metadata only, not receipt truth, reader auth or retry permission."""
+        if type(event_id) is not str or not 1 <= len(event_id) <= 128:
+            raise ProtocolError("invalid event_id")
+        _uuid(event_id, "event_id")
+        self._validate_target(target_id)
+        row = self.db.execute(
+            "SELECT event_id,target_id,status,created_at,attempted_at,finished_at,updated_at "
+            "FROM coordination_outbox WHERE event_id=? AND target_id=?",
+            (event_id, target_id)).fetchone()
+        return dict(row) if row is not None else None
 
     @_serialized
     def close(self) -> None:
@@ -380,9 +452,18 @@ class SecureEventBus:
              event.base_commit, json.dumps(list(event.allowed_paths)),
              json.dumps(dict(event.payload), sort_keys=True), event.issued_at, event.expires_at,
              event.sequence, event.idempotency_key, event.signature))
-        if self.memory_sink and event.event_type in {"task.completed", "review.approved",
-                                                       "conflict.resolved", "memory.summary"}:
-            self._pending_sinks.append((self.memory_sink, event))
+        if (self.memory_sink or self.delivery_target is not None) and event.event_type in {
+                "task.completed", "review.approved", "conflict.resolved", "memory.summary"}:
+            callback, target = getattr(self.memory_sink, "record_event", None), self.delivery_target
+            if target is not None:
+                self._validate_target(target)
+                if not callable(callback):
+                    raise CoordinationError("tracked delivery requires callable sink")
+                now = self._delivery_time()
+                self.db.execute(
+                    "INSERT INTO coordination_outbox VALUES (?, ?, 'pending', ?, NULL, NULL, ?)",
+                    (event.event_id, target, now, now))
+            self._pending_sinks.append((callback, event, target))
         return True
 
     @_serialized

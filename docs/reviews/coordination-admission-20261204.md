@@ -45,8 +45,9 @@ its focused migration note. It does not resolve these separately observed issues
   Signature validity still cannot substitute for revocation or eligibility checks.
 - Task mutations and signed event insertion now share a BEGIN IMMEDIATE
   transaction; claims check ownership while holding its write lock. External sink
-  callbacks still follow commit, with explicit delivery-unknown errors but no
-  durable outbox for crash recovery or ordered automatic delivery.
+  callbacks still follow commit. Opt-in metadata outbox markers now preserve
+  pending/attempting/outcome state, with explicit uncertainty errors, but no
+  recovery dispatcher or ordered automatic delivery is implemented.
 - Agent secrets/policies are process-local. Restart/key rotation, legacy history
   verification, private file permissions and service identities need an explicit
   migration/key-retention policy. The current SQLite path setup is not the

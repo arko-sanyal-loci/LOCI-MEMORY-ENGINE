@@ -29,8 +29,9 @@ Callback failure raises CommittedDeliveryError with `committed=true`,
 and the destination before retrying; idempotent event replay does not redeliver
 the sink. Raw sink error text is not the public error message.
 
-No durable outbox, automatic sink retry, ordered cross-thread delivery or external
-exactly-once guarantee is implemented. A crash after commit and before/during a
+Opt-in durable metadata tracking is now available; see
+coordination-delivery-tracking-20261204.md. No recovery dispatcher, automatic
+sink retry, ordered cross-thread delivery or external exactly-once guarantee is implemented. A crash after commit and before/during a
 callback still needs authoritative reconciliation. SQLite commit/connection errors
 can also leave a client uncertain; do not infer rollback solely from an error or
 blindly repeat task creation. Multiple callback batches can overlap after their
