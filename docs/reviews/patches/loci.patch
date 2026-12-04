@@ -1,0 +1,40 @@
+diff --git a/loci_engine/goodwill.py b/loci_engine/goodwill.py
+index dfcef2c..b6faced 100644
+--- a/loci_engine/goodwill.py
++++ b/loci_engine/goodwill.py
+@@ -39,11 +39,13 @@ optimisation is a future step once the migration lands.
+ from __future__ import annotations
+ 
+ import time
+-import math
+ from dataclasses import dataclass, field
+ from typing import Dict, List, Optional
+ 
+-from loci_engine.unified_core import NonOffsettingGoodwillLedger, GoodwillEvent
++from loci_engine.unified_core import NonOffsettingGoodwillLedger
++from loci_engine.unified_core import GoodwillEvent as _GoodwillEvent
++
++GoodwillEvent = _GoodwillEvent  # Public compatibility re-export
+ 
+ # ---------------------------------------------------------------------------
+ # Constants
+diff --git a/manifest.sha256 b/manifest.sha256
+index ea4f3b6..a37e8e5 100644
+--- a/manifest.sha256
++++ b/manifest.sha256
+@@ -1 +1 @@
+-62d7236b6baec540c7c2b51ac8b9d93ce734e08e4d32146daca47a13a2a16097
++0403b7371425826e86067d96df509bd12105c8f769881ccf3b7eb87203202738
+diff --git a/pyproject.toml b/pyproject.toml
+index 34a1da6..bd040a4 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -23,7 +23,7 @@ dependencies = [
+ # coordination_bus/mcp_server.py uses mcp.server.fastmcp, renamed in mcp 2.x.
+ mcp = ["mcp>=1.2,<2"]
+ bridge = ["fastapi>=0.110", "pydantic>=2"]
+-dev = ["pytest>=8", "numpy>=1.26", "pyflakes>=3"]
++dev = ["pytest>=8", "numpy>=1.26", "scipy>=1.11,<2", "pyflakes>=3"]
+ # Pinned so the committed, deterministic push-guide PDF matches CI byte-for-byte.
+ docs = ["reportlab==4.4.9"]
+ 
