@@ -7,6 +7,7 @@ and permits are rechecked per invocation, not atomically with external services.
 Returned information cannot be recalled after admission. Same-UID code is trusted.
 """
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import (Decimal, Context, localcontext, ROUND_HALF_EVEN,
                      InvalidOperation, DivisionByZero, Overflow)
 import hashlib
@@ -17,6 +18,7 @@ import time
 
 from .tenant_access import AccessDenied
 from .tenant_storage import Identity
+from .reviewed_import import plan as plan_reviewed_import
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,37 @@ def _json_unique(pairs):
             raise ValueError('duplicate JSON field')
         result[key] = value
     return result
+
+
+def _unwrap_reviewed_receipt(raw, identity, record_id, now):
+    """Reuse ReviewedImporter envelopes; decoding is not review or admission."""
+    if type(raw) is not str or len(raw.encode('utf-8')) > 32768:
+        raise ValueError('bounded serialized receipt required')
+    envelope = json.loads(raw, object_pairs_hook=_json_unique)
+    fields = {'source_sha256', 'json_pointer', 'text', 'event_time', 'observed_time',
+              'owner', 'workspace', 'scope', 'reviewer_ref', 'consent_ref'}
+    if type(envelope) is not dict or set(envelope) != fields:
+        return raw, None  # Existing raw schema1 receipts retain their strict validator.
+    if (envelope['owner'], envelope['workspace'], envelope['scope']) != (
+            identity.principal, identity.workspace, identity.scope):
+        raise AccessDenied('reviewed source recipient mismatch')
+    packet = {k: envelope[k] for k in ('owner', 'workspace', 'scope', 'reviewer_ref', 'consent_ref')}
+    packet['review_status'] = 'approved'
+    packet['claims'] = [{k: envelope[k] for k in
+                         ('source_sha256', 'json_pointer', 'text', 'event_time', 'observed_time')} |
+                        {'expected_parent': None}]
+    prepared = plan_reviewed_import(packet)
+    if prepared['records'][0]['record_id'] != record_id:
+        raise ValueError('reviewed source anchor does not match canonical record ID')
+    observed = datetime.fromisoformat(envelope['observed_time'].replace('Z', '+00:00')).timestamp()
+    event = envelope['event_time']
+    if not 0 <= observed <= now:
+        raise ValueError('reviewed source observation must precede view time')
+    if event is not None:
+        event = datetime.fromisoformat(event.replace('Z', '+00:00')).timestamp()
+        if not 0 <= event <= observed:
+            raise ValueError('reviewed source event must precede observation')
+    return envelope['text'], {k: v for k, v in envelope.items() if k != 'text'}
 
 
 def _receipt(raw, identity, now):
@@ -176,7 +209,8 @@ class ReceivedValueView:
         receipts, benefits, events, admissions = [], {}, {}, []
         for rid in ids:
             raw = self.access.get(credential, workspace, scope, rid, expected_identity=identity)
-            r = _receipt(raw, identity, now)
+            decoded, source = _unwrap_reviewed_receipt(raw, identity, rid, now)
+            r = _receipt(decoded, identity, now)
             digest = hashlib.sha256(raw.encode('utf-8')).hexdigest()
             permit = self.review(identity, rid, digest, policy.revision)
             checked_at = _number(self.clock())
@@ -198,7 +232,7 @@ class ReceivedValueView:
             if event in events:
                 raise ValueError('same incremental outcome under different benefit IDs')
             benefits[r['benefit_id']], events[event] = canonical, r['benefit_id']
-            receipts.append((r, rid, digest))
+            receipts.append((r, rid, digest, source))
         # Recheck callbacks/content before returning; this is not a distributed
         # transaction or a guarantee against changes after final admission.
         if self.policy(identity) != policy:
@@ -216,7 +250,7 @@ class ReceivedValueView:
             raise AccessDenied('view admission expired')
         with localcontext(_arithmetic_context()):  # Bounded decimal inputs/record count keep arithmetic exact.
             totals, rows = {}, []
-            for r, rid, digest in receipts:
+            for r, rid, digest, source in receipts:
                 dimensions = []
                 shares = sum((_amount(a['share']) for a in r['attribution']), Decimal(0))
                 for value in r['values']:
@@ -236,7 +270,7 @@ class ReceivedValueView:
                                        'attribution': allocated,
                                        'unattributed_value': format(weighted * (1-shares), 'f')})
                 rows.append({'record_id': rid, 'content_sha256': digest,
-                             'receipt': r, 'dimensions': dimensions})
+                             'receipt': r, 'dimensions': dimensions, 'reviewed_source': source})
             return {'identity': json.loads(identity.binding)[1:], 'policy_revision': policy.revision,
                     'as_of': now, 'benefits': rows,
                     'totals': [{'contributor': k[0], 'role': k[1], 'category': k[2],

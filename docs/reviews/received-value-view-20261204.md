@@ -78,3 +78,32 @@ authoritative evidence and policy callback implementations, stable canonical IDs
 UI/retention/cache/export boundaries, offline continuity and consent wiring, then
 safe optional value-return suggestions. Existing B7 allocator remains untouched and
 must not consume these totals as unbounded resource claims.
+
+## ReviewedImporter envelope compatibility follow-up
+
+The view also accepts the exact canonical claim envelope already emitted by
+`ReviewedImporter`, with a serialized schema1 receipt in `text`. The original
+plan validator checks the envelope fields; its derived source-hash/JSON-pointer
+record ID must match the actual selected record. Outer and inner recipient
+bindings must match the authenticated identity; outer event/observation times
+are checked for chronology and future evidence. No new writer or database is
+introduced. Generic imported prose is not automatically converted to a benefit.
+
+The BenefitPermit and final content check bind the SHA256 of the **whole stored
+envelope**, including source anchor, original review/consent references and receipt
+text. The view retains those source metadata in `reviewed_source`. Import review
+references remain historical provenance, not current authorization. A fresh exact
+BenefitPermit still independently approves benefit/outcome/valuation and current
+consent; reconstructing a packet for structural validation does not grant approval.
+Revoked views fail without deleting canonical originals.
+
+Integration tests invoke the actual ReviewedImporter and TenantAccess with
+synthetic trusted callbacks. They cover import/replay, explicit-parent correction
+with append-only originals, failed benefit review after successful import, source
+anchor and owner tampering, bad chronology/text, duplicate raw/enveloped receipts
+and revocation. This establishes format compatibility, not live migration,
+provider authentication, complete evidence verification or a populated profile.
+
+Follow-up combined validation:637 tests passed,8 cloud-runner Ollama tests skipped,
+8 subtests passed;44 focused gratitude/import cases passed. Lint and manifest passed.
+No private records or external model inference were used.
