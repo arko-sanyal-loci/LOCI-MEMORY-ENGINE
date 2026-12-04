@@ -14,6 +14,8 @@ import sys
 import tempfile
 import time
 
+from cli_events import parse_completion, decode as decode_event
+
 LANES = {"intel": "Intel(R) Graphics (BMG G31)", "nvidia": "NVIDIA GeForce RTX 5060 Ti"}
 
 
@@ -32,11 +34,14 @@ def select_device(output, lane):
     return matches[0]
 
 
-def verify_placement(log, device, lane):
-    lines = [s for s in log.splitlines() if "using device " + device in s and LANES[lane] in s]
-    layers = re.findall(r"offloaded (\d+)/(\d+) layers to GPU", log)
-    if not lines or not layers or any(int(a) == 0 or a != b for a, b in layers):
-        raise ValueError("Full placement on the selected physical GPU was not verified")
+def configured_device_id(cfg, lane):
+    ids = cfg.get("device_ids")
+    if type(ids) is not dict:
+        raise ValueError("Trusted local configuration requires explicit device_ids")
+    value = ids.get(lane)
+    if type(value) is not str or not re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]", value):
+        raise ValueError("Missing or malformed pinned physical PCI device ID")
+    return value
 
 
 def read_prompt(path):
@@ -50,6 +55,26 @@ def read_prompt(path):
         raise ValueError("Prompt must contain 1–4096 bytes")
     data.decode("utf-8", errors="strict")
     return data
+
+
+
+def format_prompt(data, prompt_format):
+    """Frame the pinned Qwen instruct model; reject role/control-token injection.
+
+    Original user bytes retain the 1–4096 limit. Framing adds <=128 UTF-8
+    bytes, matching route_local's conservative reserved overhead. This is
+    explicit model configuration, not automatic template detection.
+    """
+    if prompt_format != "qwen2.5-coder-chatml":
+        raise ValueError("Missing or unsupported pinned prompt_format")
+    if type(data) is not bytes or not 1 <= len(data) <= 4096:
+        raise ValueError("Prompt must contain 1–4096 bytes")
+    data.decode("utf-8", errors="strict")
+    if b"<|" in data or b"|>" in data:
+        raise ValueError("User prompt contains reserved ChatML control delimiters")
+    prefix = b"<|im_start|>system\nFollow requested format. No extra text.<|im_end|>\n<|im_start|>user\n"
+    suffix = b"<|im_end|>\n<|im_start|>assistant\n"
+    return prefix + data + suffix
 
 
 def main():
@@ -67,6 +92,12 @@ def main():
     if args.config.is_symlink() or args.config.stat().st_uid != os.getuid():
         raise ValueError("Runtime configuration must be owned locally and not a symlink")
     cfg = json.loads(args.config.read_text())
+    expected_device_id = configured_device_id(cfg, args.lane)
+    prompt = format_prompt(prompt, cfg.get("prompt_format"))
+    # Conservative UTF-8 byte ceiling (not an exact tokenizer count) leaves
+    # room for the entire output within the fixed 2048-token context.
+    if len(prompt) + args.max_tokens > 2048:
+        raise ValueError("Framed prompt plus output exceeds conservative context budget")
     if socket.gethostname() != cfg["host"]:
         raise ValueError("Runtime is pinned to a different machine; revalidate before use")
     home = Path.home()
@@ -92,7 +123,7 @@ def main():
             prompt_path = temp / "prompt.txt"
             prompt_path.write_bytes(prompt)
             prompt_path.chmod(0o600)
-            command = [str(binary), "--offline", "--verbose", "-m", str(model), "-dev", device,
+            command = [str(binary), "--offline", "--verbose", "--log-jsonl", "--no-context-shift", "-m", str(model), "-dev", device,
                        "-ngl", "99", "-c", "2048", "-n", str(args.max_tokens), "-t", "4",
                        "-f", str(prompt_path), "--no-display-prompt", "--no-conversation", "--temp", "0", "--seed", "42"]
             start = time.monotonic()
@@ -100,18 +131,25 @@ def main():
                 result = subprocess.run(command, env=env, stdout=out, stderr=err, timeout=120)
             if result.returncode:
                 raise ValueError("Local backend failed; no output returned and no fallback")
-            log = (temp / "runtime").read_text()
-            verify_placement(log, device, args.lane)
-            output = (temp / "output").read_text()
-            if not output.strip():
-                raise ValueError("Local backend returned empty output")
-            timings = [s.split("common_perf_print:", 1)[-1].strip() for s in log.splitlines() if "eval time =" in s]
+            event_stream = (temp / "output").read_text()
+            completed = parse_completion(event_stream, max_tokens=args.max_tokens,
+                expected_device=device, expected_label=LANES[args.lane],
+                expected_device_id=expected_device_id)
+            # Backend-generated structured diagnostics only; never grep raw
+            # prompt/model text for placement, counters or completion markers.
+            events = [decode_event(line) for line in event_stream.splitlines()]
+            timings = [event["msg"].strip() for event in events
+                       if event.get("type") == "log" and event.get("level") == "info"
+                       and event["msg"].startswith("common_perf_print:")
+                       and "eval time =" in event["msg"]]
             receipt = {"lane": args.lane, "scope": args.scope, "backend": "local-llama.cpp-vulkan",
                        "placement_verified": True, "seconds": round(time.monotonic()-start, 3),
+                       "sampled_tokens": completed.sampled_tokens, "completion_verified": True,
+                       "physical_device_id": completed.device_id, "remaining_tokens": completed.remaining_tokens,
                        "timings": timings, "cloud_requests_by_this_runner": 0,
                        "chat_token_savings": "not measured"}
             print(json.dumps(receipt), file=sys.stderr)
-            sys.stdout.write(output)
+            sys.stdout.write(completed.output)
 
 
 if __name__ == "__main__":

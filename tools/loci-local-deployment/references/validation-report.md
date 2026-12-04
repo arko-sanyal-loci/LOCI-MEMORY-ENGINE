@@ -35,3 +35,14 @@ The SSH reverse tunnel disconnected during the structured-JSON probe. Its result
 Connectivity restored using an interactive SSH session with reverse forwarding. Both Ollama services remained active. A concurrent 2,654-input-token marker-recall probe returned all three requested markers correctly on both lanes, with valid bare JSON and normal stop: NVIDIA2.48s wall and Intel3.92s wall,39 output tokens each. This verifies one synthetic longer-context case, not general long-context or compression accuracy.
 
 Sequential user-service restart checks passed for both Intel and NVIDIA: each returned Ollama0.40.20 health and a correct42 completion after restart. No established client connections were observed before restarting. This tests service restart only, not reboot, suspend or logout survival.
+
+
+## Structured CLI completion checkpoint — 2026-12-04
+
+The previous raw prompt path could return an unfinished stub. Explicit Qwen ChatML framing now uses119 UTF-8 overhead bytes within the reserved128. A plain timing-counter guard was rejected during development: verbose formatting differed, and a128-token cap can report127 evaluated tokens. Plain generated text cannot establish a trusted stop event.
+
+The b12969 helper now requests structured JSONL, disables context shifting, verifies exact backend EOG events and token-budget progression, matches the locally pinned physical PCI address and full layer placement, and separates generated text from transport markers. Missing/ambiguous/malformed/spoofed protocol evidence fails closed. The route wrapper requires this completion receipt. Sources are linked in `scripts/cli_events.py`.
+
+The60-test skill suite passes. New owner-only workstation staging, preserving installed helpers/configuration, passed four live calls: one128-token request and one8-token request on each discrete lane. Both128 calls terminated with23 sampled tokens including EOG,105 remaining, and verified full placement. Intel measured2.136s helper wall time and43.21 decode tokens/s; NVIDIA1.941s and86.50 tokens/s. Both8-token calls refused capped output and emitted zero stdout. These are paired development probes, not representative quality estimates.
+
+Both completed responses still used Markdown fences despite the explicit no-Markdown instruction. Raw Python AST validation therefore failed. Code inside the fences matched the requested clamp function, but no automatic fence stripping or quality promotion occurred. Production routing profiles remain disabled pending strict output contracts and representative held-out evaluation. No model weights, live databases, running services or production profiles were changed by this checkpoint.

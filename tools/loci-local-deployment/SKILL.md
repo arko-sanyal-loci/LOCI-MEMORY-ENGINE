@@ -24,7 +24,7 @@ Read `references/deployment-runbook.md` and `references/validation-report.md` be
 
 ## Prefer verified local computation for bounded work
 
-Use `scripts/run_local.py` for explicitly scoped, permitted local text/code tasks. Its installed `references/runtime-artifacts.json` pins this workstation's model and runtime artifacts. The helper selects a physical GPU by label, never by assuming that `Vulkan0` is discrete Intel. It verifies every pinned artifact, locks one lane, enforces size/token/time bounds, requests offline operation, validates full GPU placement, and refuses fallback.
+Use `scripts/run_local.py` for explicitly scoped, permitted local text/code tasks. Its installed `references/runtime-artifacts.json` pins this workstation's model and runtime artifacts. Runtime configuration must explicitly set `prompt_format` to `qwen2.5-coder-chatml` and `device_ids` to the locally verified PCI address for each lane. Keep these host-specific values private. Missing fields fail closed; stage a new config rather than overwriting an installed one. The helper selects a physical GPU by label and verifies its configured PCI address, never assuming that `Vulkan0` is discrete Intel. It verifies every pinned artifact, locks one lane, enforces size/token/time bounds, requests offline operation, validates full GPU placement and a structured backend end-of-generation event, and refuses fallback. Completion evidence proves normal backend termination, not correctness or requested output-format compliance. The JSONL parser is pinned to llama.cpp b12969; other builds require protocol validation.
 
 ```sh
 python3 ~/.codex/skills/loci-local-deployment/scripts/run_local.py \

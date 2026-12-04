@@ -17,7 +17,7 @@ class RouteLocalTests(unittest.TestCase):
         self.prompt=b'write a clamp function'
         self.routing={'profiles':[dict(name='coder',model='local:q4',digest='a'*64,lane='intel',tasks=['coding'],complexities=[0,1],privacy=['work','personal'],context_tokens=2048,output_tokens=512,required_vram_mib=8000,minimum_timeout_ms=1000,validated=True)],'hardware':[dict(lane='intel',free_vram_mib=32000)],'cli_model':dict(model='local:q4',sha256='a'*64,relative_path='models/test.gguf')}
         self.runtime=dict(host='test',model='models/test.gguf',binary='bin/llama-cli',lock_directory='locks',artifacts=[dict(relative_path='models/test.gguf',sha256='a'*64),dict(relative_path='bin/llama-cli',sha256='b'*64)])
-        self.receipt=dict(lane='intel',scope='work',backend='local-llama.cpp-vulkan',placement_verified=True,cloud_requests_by_this_runner=0)
+        self.receipt=dict(lane='intel',scope='work',backend='local-llama.cpp-vulkan',placement_verified=True,completion_verified=True,cloud_requests_by_this_runner=0)
     def test_prepare_bounded(self):
         p=prepare(self.req,self.routing,self.runtime,self.prompt)
         self.assertEqual((p.lane,p.context_tokens,p.output_tokens),('intel',2048,128))
@@ -57,7 +57,7 @@ class RouteLocalTests(unittest.TestCase):
             with patch('route_local.bounded_process',side_effect=fake) as run:
                 self.assertEqual(execute(self.req,*paths)[0],'untrusted code')
                 self.assertEqual(run.call_count,1)
-            for receipt in ('not json',json.dumps(dict(self.receipt,placement_verified=False)),json.dumps(dict(self.receipt,scope='personal'))):
+            for receipt in ('not json',json.dumps(dict(self.receipt,placement_verified=False)),json.dumps(dict(self.receipt,scope='personal')),json.dumps(dict(self.receipt,completion_verified=False))):
                 with patch('route_local.bounded_process',return_value=('unsafe',receipt)):
                     with self.assertRaises(ValueError): execute(self.req,*paths)
     def test_process_no_shell(self):

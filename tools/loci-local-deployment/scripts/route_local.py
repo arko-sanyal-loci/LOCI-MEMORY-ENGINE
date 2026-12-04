@@ -143,6 +143,7 @@ def execute(request, routing_path, runtime_path, prompt_path):
         raise ValueError('malformed helper receipt') from None
     if (type(receipt) is not dict or receipt.get('lane') != selected.lane
         or receipt.get('scope') != request.privacy or receipt.get('placement_verified') is not True
+        or receipt.get('completion_verified') is not True
         or receipt.get('backend') != 'local-llama.cpp-vulkan'
         or type(receipt.get('cloud_requests_by_this_runner')) is not int
         or receipt['cloud_requests_by_this_runner'] != 0):
