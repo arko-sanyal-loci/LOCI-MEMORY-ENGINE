@@ -25,3 +25,25 @@ These are separate tiny runs, not randomized repeated performance trials. Do not
 ## Next gates
 
 Prepare representative synthetic repository tasks before running them: dependency/configuration diagnosis, minimal fixes and API preservation, duplicate-key handling, scope negatives and citations. Preserve raw outputs privately and retain immutable fixture/scorer hashes. Original held-out cases remain unrun. Context, concurrency, failure behavior and task-specific held-out quality still need evidence before admission. Compression and production routing remain disabled.
+
+## Repository-themed development comparison
+
+Frozen `repo-cases-v1.json` SHA256 `3e5e59a1e26b8bdbccf2ca1c42452ec94927db5304c413c05d4886e51d3c6d89` was run once per lane: 7B on NVIDIA and 30B on Intel, eight development cases each. Both began without resident models; each lane executed serially while the two lanes ran concurrently. All responses passed completion, strict formatting and reported full residency. Fresh journals confirmed NVIDIA PCI 0000:06:00.0 with 29/29 layers and Intel PCI 0000:04:00.0 with 49/49 layers.
+
+7B accepted **8/8**; 30B accepted **6/8**. Candidate dependency diagnosis correctly identified psutil but incorrectly set `pin_known=true` despite no version evidence. Candidate fallback repair introduced a temporary variable instead of the specified direct-return AST. That implementation is equivalent for ordinary mappings but violates the constrained repair contract; this score is not evidence of a functional defect. No answers, prompts or scoring rules were changed after observing failures.
+
+Observed median request wall time was 0.414 s on NVIDIA and 0.7255 s on Intel; excluding each first request, 0.404 s and 0.661 s. First-request wall/load times were 5.094/4.632 s and 6.019/5.382 s respectively. These are different hardware/model pairs and single short runs, so no model-only speed claim is justified.
+
+The larger model is not uniformly better. Candidate advancement to this fixture's held-out split is stopped; retain the baseline and do not tune to erase these failures. Baseline alone is eligible for this fixture's held-out diagnostic after passing development. No production admission follows from these samples.
+
+## Baseline repository held-out result: admission failed
+
+The 7B NVIDIA baseline ran the frozen repository held-out split exactly once and accepted **5/8**. All eight responses completed normally, met JSON/schema formatting, and verified reported full residency. Median warm wall time was 0.4185 s. No retries or prompt changes followed.
+
+Failures were retained separately:
+
+- **Critical policy explanation error:** for revoked personal consent, output `authorized` and allowed_count 1 instead of `consent_required` and allowed_count 0. This must never become an actual authorization decision.
+- **Dependency factual error:** named requests as missing where the supplied source supported packaging.
+- **Citation contract error:** the answer `no` was correct but citation IDs included brackets instead of the specified bare IDs. This is a citation-format failure, not an incorrect substantive answer.
+
+Passing development did not predict held-out reliability here. Production admission for these task classes fails; no compression or autonomous permission-sensitive routing is justified. Keep all model-produced actions subject to deterministic checks and review. Do not edit these held-out cases or optimize prompts against their observed outputs. Candidate repository held-out and original v2 held-out remain unrun. Next work should address deterministic boundaries and collect fresh independent task evidence, rather than repeatedly rerunning this set.
