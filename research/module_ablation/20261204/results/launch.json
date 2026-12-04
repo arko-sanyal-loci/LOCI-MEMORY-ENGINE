@@ -1,0 +1,13 @@
+{
+  "model": "loci-coder:7b",
+  "digest": "daf0f5720a817732b9c6fc91468dfebc73b03075e620c6983651fcebeb287e16",
+  "files": {
+    "study.py": "7531b2d9860a62bb204e490f099a83ce598c948ce03272504818bf232e2f917e",
+    "protocol.json": "e13b307c9e362fd18cc038bce79a6da777a1571e0c3968d95110f64a7201a7b6",
+    "source-manifest.json": "5674842dc4ba21b85d4905bf23fb87e47d614a6d96c809c943937d9ba6d4c0d2"
+  },
+  "initial": {
+    "models": []
+  },
+  "started_utc": "2026-12-04T13:08:09Z"
+}
