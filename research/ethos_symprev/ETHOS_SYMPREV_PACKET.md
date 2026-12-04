@@ -1,3 +1,5 @@
+> Policy update, 4 December 2026: the historical blended formula below is retained as a diagnostic. Serious individual harm cannot be averaged away; review and separate consent for follow-up research are required. See [the current policy](../../docs/reviews/serious-harm-policy-20261204.md). This preview grants no execution authority.
+
 # EthosSymPrev — Ethical Application SymLink Preview
 
 Status: proposed, uncalibrated, application-recall overlay

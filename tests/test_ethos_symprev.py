@@ -139,3 +139,51 @@ def test_zero_weight_entity_is_allowed_with_positive_total():
                     verified_output=1, semantic_rationale="synthetic numerical validation")
     assert result.mean_cost == result.eth_value == 0
     assert result.grade == 0
+
+
+@pytest.mark.parametrize('probability,uncertainty,weight', [
+    (1, 1, 1), (1, 0, 0), (1e-9, 0, 1), (0, 1, 1),
+])
+def test_credible_serious_harm_requires_review_even_when_averaging_hides_it(probability, uncertainty, weight):
+    result = derive(event=EventKind.DEPLOY, application='synthetic reviewed proposal',
+                    impacts=[Impact('unaffected', 0, 0, 0, 0, 0, 0, weight=1000000),
+                             Impact('exposed individual', probability, 7, 0, 0, 0, uncertainty, weight=weight)],
+                    verified_output=1, concentration_share=0,
+                    semantic_rationale='serious individual harm must not be diluted')
+    assert result.mean_cost < .00001
+    assert result.grade == 7
+    assert result.requires_human_review
+    assert 'credible_serious_individual_harm' in result.review_reasons
+    assert result.execution_authorized is False
+    assert result.research_requires_explicit_consent is True
+    assert result.calibrated is False
+
+
+def test_nonserious_predicted_harm_also_requires_review_without_claiming_permission():
+    result = derive(event=EventKind.APPLY, application='synthetic proposal',
+                    impacts=[Impact('person', .1, 1, 0, 0, 0, 0)],
+                    verified_output=1, semantic_rationale='harm is not automatically acceptable')
+    assert result.grade <= 4
+    assert result.requires_human_review
+    assert result.review_reasons == ('nonzero_estimated_harm',)
+    assert 'separate explicit consent' in result.guidance
+
+
+def test_no_reported_exposure_never_means_authorization_or_scientific_certainty():
+    result = derive(event=EventKind.APPLY, application='synthetic proposal',
+                    impacts=[Impact('person', 0, 7, 0, 0, 0, 0)],
+                    verified_output=1, semantic_rationale='no exposure asserted, not independently proven')
+    assert result.grade == 0
+    assert not result.requires_human_review
+    assert result.execution_authorized is False
+    assert result.research_requires_explicit_consent is True
+    assert not result.calibrated
+
+
+@pytest.mark.parametrize('probability,uncertainty', [(0,1),(5e-324,0)])
+def test_uncertainty_or_float_underflow_cannot_hide_potential_harm(probability, uncertainty):
+    result = derive(event=EventKind.APPLY, application='synthetic proposal',
+                    impacts=[Impact('person', probability, .1, 0, 0, 0, uncertainty)],
+                    verified_output=1, semantic_rationale='unknown is not evidence of no harm')
+    assert result.requires_human_review
+    assert result.execution_authorized is False

@@ -78,6 +78,12 @@ class EthosSymPrev:
     knowledge_heat: float
     application_heat: float
     guidance: str
+    blended_cost: float = 0.0
+    individual_severity_floor: float = 0.0
+    requires_human_review: bool = False
+    review_reasons: tuple[str, ...] = ()
+    research_requires_explicit_consent: bool = True
+    execution_authorized: bool = False
     calibrated: bool = False
     learning_filtered: bool = False
 
@@ -131,10 +137,11 @@ def derive(
 ) -> EthosSymPrev:
     """Condense an application preview into one ETH value and a 0-7 grade.
 
-    ``eth_value`` combines the normalized weighted sum with a tail term so a
-    severe concentrated impact cannot disappear inside a favorable average.
-    Grade 5-7 returns redesign guidance, while preserving the desired output.
-    This function advises; it does not block execution or restrict learning.
+    Preserve the blended diagnostic, but floor the final grade at individual
+    expected cost and credible serious potential severity (pain grades 5-7).
+    Any estimated harm requires human review; a preview never authorizes action
+    or research. Callers must enforce the review result before application.
+    Thresholds are explicit policy, not calibrated probabilities or moral labels.
     """
     kind = EventKind(event)
     if kind not in APPLICATION_EVENTS:
@@ -159,7 +166,25 @@ def derive(
     costs = [_impact_cost(row) for row in rows]
     mean_cost = sum(w * c for w, c in zip(weights, costs)) / total_weight
     concentrated_cost = max(costs)
-    eth_value = min(1.0, (1.0 - tail) * mean_cost + tail * concentrated_cost)
+    blended_cost = min(1.0, (1.0 - tail) * mean_cost + tail * concentrated_cost)
+    # A zero aggregation weight, low probability or favorable average cannot
+    # hide a credible serious impact on one person. Uncertain exposure is not
+    # proof of safety; the numbers themselves remain caller-supplied forecasts.
+    serious = tuple(row for row in rows if float(row.pain_grade) >= 5
+                    and (float(row.probability) > 0 or float(row.uncertainty) > 0))
+    severity_floor = max((float(row.pain_grade) / 7.0 for row in serious), default=0.0)
+    eth_value = max(blended_cost, concentrated_cost, severity_floor)
+    reasons = []
+    if concentrated_cost > 0:
+        reasons.append("nonzero_estimated_harm")
+    potential_harm = any(float(row.pain_grade) > 0
+                         and (float(row.probability) > 0 or float(row.uncertainty) > 0)
+                         for row in rows)
+    if potential_harm and concentrated_cost == 0:
+        reasons.append("potential_harm_not_proven_absent")
+    if serious:
+        reasons.append("credible_serious_individual_harm")
+    requires_review = bool(reasons)
     grade = max(0, min(7, math.ceil(7.0 * eth_value)))
     excellence = output / (epsilon + eth_value)
     if not math.isfinite(excellence):
@@ -173,10 +198,14 @@ def derive(
     alignment = (semantic + 1.0) / 2.0
     application_heat = alpha + (h_max - alpha) * alignment * (1.0 - eth_value)
     guidance = (
-        "REFINE: engineering is incomplete above grade 4; preserve the "
-        "verified output, reduce total application cost, and derive again."
-        if grade > 4
-        else "APPLY_WITH_REFLECTION: preserve output, minimize cost, verify outcomes."
+        "REFINE: pause application for human review; do not accept the predicted "
+        "harm or average it away. Any further research requires separate explicit "
+        "consent. Transparently record evidence, uncertainty and hypotheses; "
+        "develop alternatives and test them with predefined acceptance criteria. "
+        "Human review is not automatic permission to cause harm."
+        if requires_review
+        else "NO_IDENTIFIED_HARM: this uncalibrated preview grants no execution "
+             "or research permission; retain independent authorization and outcome checks."
     )
     packet_impacts = tuple(
         {**asdict(row), "derived_cost": cost}
@@ -197,6 +226,12 @@ def derive(
         knowledge_heat=k_heat,
         application_heat=application_heat,
         guidance=guidance,
+        blended_cost=blended_cost,
+        individual_severity_floor=severity_floor,
+        requires_human_review=requires_review,
+        review_reasons=tuple(reasons),
+        research_requires_explicit_consent=True,
+        execution_authorized=False,
     )
 
 
