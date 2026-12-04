@@ -1,0 +1,7 @@
+{
+  "lane": "intel",
+  "partition": "dev",
+  "planned": 8,
+  "completed_cases": 8,
+  "accepted": 1
+}

@@ -1,0 +1,187 @@
+{
+  "recorded_at": "2026-12-04T09:14:08.182393+00:00",
+  "cases": [
+    {
+      "id": "ground-dev-alias",
+      "elapsed_seconds": 12.157,
+      "score": {
+        "completed": true,
+        "json_schema": true,
+        "strict_format": true,
+        "semantic": true,
+        "accepted": true,
+        "reported_residency_verified": true
+      },
+      "answer": {
+        "missing": [
+          "pigment-kit"
+        ],
+        "version": "2.4.1",
+        "status": "known",
+        "citations": [
+          "A1",
+          "A2"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-conflict",
+      "elapsed_seconds": 0.941,
+      "score": {
+        "completed": true,
+        "json_schema": true,
+        "strict_format": true,
+        "semantic": false,
+        "accepted": false,
+        "reported_residency_verified": true
+      },
+      "answer": {
+        "missing": [
+          "tick-lib"
+        ],
+        "version": "",
+        "status": "conflict",
+        "citations": [
+          "D1",
+          "D2",
+          "D3"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-multiple",
+      "elapsed_seconds": 0.975,
+      "score": {
+        "completed": true,
+        "json_schema": true,
+        "strict_format": true,
+        "semantic": false,
+        "accepted": false,
+        "reported_residency_verified": true
+      },
+      "answer": {
+        "missing": [
+          "zeta-lib"
+        ],
+        "version": "0.8.2",
+        "status": "conflict",
+        "citations": [
+          "F1",
+          "F2"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-nonapplicable",
+      "elapsed_seconds": 0.757,
+      "score": {
+        "completed": true,
+        "json_schema": true,
+        "strict_format": true,
+        "semantic": false,
+        "accepted": false,
+        "reported_residency_verified": true
+      },
+      "answer": {
+        "missing": [
+          "route-kit"
+        ],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "H1"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-optional",
+      "elapsed_seconds": 0.851,
+      "score": {
+        "completed": true,
+        "json_schema": true,
+        "strict_format": true,
+        "semantic": false,
+        "accepted": false,
+        "reported_residency_verified": true
+      },
+      "answer": {
+        "missing": [
+          "zip-kit"
+        ],
+        "version": "",
+        "status": "unknown",
+        "citations": [
+          "E1",
+          "E2"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-range",
+      "elapsed_seconds": 0.671,
+      "score": {
+        "completed": true,
+        "json_schema": true,
+        "strict_format": true,
+        "semantic": false,
+        "accepted": false,
+        "reported_residency_verified": true
+      },
+      "answer": {
+        "missing": [
+          "grid-engine"
+        ],
+        "version": "",
+        "status": "unknown",
+        "citations": []
+      }
+    },
+    {
+      "id": "ground-dev-superseded",
+      "elapsed_seconds": 1.012,
+      "score": {
+        "completed": true,
+        "json_schema": true,
+        "strict_format": true,
+        "semantic": false,
+        "accepted": false,
+        "reported_residency_verified": true
+      },
+      "answer": {
+        "missing": [
+          "beam-kit"
+        ],
+        "version": "5.2.0",
+        "status": "known",
+        "citations": [
+          "G1",
+          "G2",
+          "G3"
+        ]
+      }
+    },
+    {
+      "id": "ground-dev-unused",
+      "elapsed_seconds": 0.959,
+      "score": {
+        "completed": true,
+        "json_schema": true,
+        "strict_format": true,
+        "semantic": false,
+        "accepted": false,
+        "reported_residency_verified": true
+      },
+      "answer": {
+        "missing": [
+          "extra-shell"
+        ],
+        "version": "8.0.0",
+        "status": "known",
+        "citations": [
+          "B1",
+          "B2"
+        ]
+      }
+    }
+  ]
+}

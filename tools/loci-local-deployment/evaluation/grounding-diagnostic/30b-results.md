@@ -1,0 +1,5 @@
+# 30B grounding development result
+
+One serial eight-case development run, pinned qwen3-coder:30b on Intel loopback11435, unchanged prompt/scorer and fixture35586096d8ca5d82cb5a00a313fc2b0348d74874e349edb96d91bc1bb8df52d1. No retries or held-out execution. Exact acceptance1/8; completion/schema/reported residency8/8. First call12.157s including load; later calls0.671–1.012s, not a matched speed benchmark.
+
+Example failure: explicitly unused extra-shell was reported missing despite prompt distinguishing declared from imported distributions. Larger weights do not resolve the grounding weakness. Baseline7B0/8 from earlier run is historical, not randomized matched comparison. Keep profile review-only. Next improvement should examine structured evidence extraction plus deterministic dependency checks; do not repeatedly tune against these exposed answers. Authentication remains deterministic outside model output. Raw synthetic run records and manifest retained locally; no user memory supplied.
