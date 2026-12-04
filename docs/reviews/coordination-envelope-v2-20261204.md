@@ -9,8 +9,10 @@ of a payload, authorize an executor or establish user consent.
 Admission rejects v1 schema envelopes before accepting their signatures.
 `verified_events()` excludes v1 rows; it does not rewrite, upgrade or re-sign
 stored history. The legacy diagnostic `events()` API still returns raw archived
-rows without schema/signature verification, and the current MCP replay still
-uses that API. Therefore this patch does not establish verified MCP delivery.
+rows without schema/signature verification. The follow-up versioned MCP reader
+now uses bounded verified pages; the old MCP sequence reader explicitly rejects
+calls. See coordination-read-v2-20261204.md; signature checks are not current
+human consent or execution admission.
 Deployments must explicitly inventory and preserve v1 history, coordinate all
 producer/consumer versions and keys, and design any version/history/key migration
 before cutover. Re-signing old task IDs would not retroactively prove the original
@@ -18,9 +20,8 @@ task association. No history migration or production activation is included.
 
 The bus remains trusted-agent/project coordination, not an admitted multiuser
 queue. It lacks canonical verified user/workspace/current-consent admission,
-atomic state/event/sink delivery, atomic lease claims, current-policy checks on
-verified replay, a multi-sender-safe MCP delivery cursor and canonical private
-storage-path guards. Process-local keys/policies and key rotation/restart behavior
+atomic state/event/sink delivery, atomic lease claims, current human-policy
+checks on verified replay and canonical private storage-path guards. Process-local keys/policies and key rotation/restart behavior
 also need an explicit deployment contract. Existing HMAC, project/operation
 allowlists, replay detection, payload bounds, leases and reviewer gates remain
 useful within their existing local trust boundary.

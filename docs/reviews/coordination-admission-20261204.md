@@ -37,12 +37,12 @@ to another user's database or a private payload.
 The task-signature fix in this candidate is deliberately protocol-versioned; see
 its focused migration note. It does not resolve these separately observed issues:
 
-- MCP event replay still uses unchecked `events()` and a per-sender sequence as a
-  multi-sender cursor. `verified_events()` supplies a rowid cursor and signatures
-  but is not currently that MCP read path or a current user/consent gate.
-- Historical verification uses issued time, not current access admission. JSON
-  decoding outside its validation catch can abort a malformed-row replay. Signature
-  validity cannot substitute for revocation or eligibility checks.
+- MCP now uses a bounded v2 verified replay page and a rowid cursor. The legacy
+  sequence tool explicitly fails with migration guidance. These historical HMAC
+  checks still are not a current human user/consent or execution gate.
+- Historical verification uses issued time, not current human access admission.
+  Malformed rows now skip independently and cursor pages advance over them.
+  Signature validity still cannot substitute for revocation or eligibility checks.
 - Task mutation and event publication are separate commits; task claim lacks a
   transactional compare-and-set across processes. Sink writes follow event commit;
   no durable outbox reconciles an interrupted sink delivery automatically.

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 import re
 import secrets
 import sqlite3
@@ -53,7 +54,33 @@ class ReviewGateError(CoordinationError):
 
 
 def _canonical(value: Mapping[str, Any]) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+    try:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=True, allow_nan=False).encode()
+    except (ValueError, TypeError, OverflowError, RecursionError) as exc:
+        raise ProtocolError("finite JSON envelope required") from exc
+
+
+def _strict_json(text: str) -> Any:
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON field")
+            result[key] = value
+        return result
+
+    def finite_float(value):
+        parsed = float(value)
+        if not math.isfinite(parsed):
+            raise ValueError("nonfinite JSON number")
+        return parsed
+
+    def invalid_constant(value):
+        raise ValueError("nonfinite JSON constant")
+
+    return json.loads(text, object_pairs_hook=unique, parse_float=finite_float,
+                      parse_constant=invalid_constant)
 
 
 def _uuid(value: str, name: str) -> None:
@@ -306,27 +333,77 @@ class SecureEventBus:
         rows = self.db.execute(query, params).fetchall()
         verified: list[tuple[int, EventEnvelope]] = []
         for row in rows:
+            event = self._verified_row(row)
+            if event is not None:
+                verified.append((row["rowid"], event))
+        return verified
+
+    def _verified_row(self, row: sqlite3.Row) -> EventEnvelope | None:
+        """Historical schema/HMAC integrity only; no current authority or expiry grant."""
+        try:
+            text_fields = ("event_id", "schema", "correlation_id", "project_id",
+                           "sender_agent", "event_type", "operation", "idempotency_key",
+                           "signature", "allowed_paths", "payload")
+            if any(type(row[key]) is not str for key in text_fields):
+                return None
+            if any(row[key] is not None and type(row[key]) is not str
+                   for key in ("task_id", "recipient_agent", "base_commit")):
+                return None
+            if type(row["sequence"]) is not int:
+                return None
+            if any(type(row[key]) not in (int, float) or not math.isfinite(row[key])
+                   for key in ("issued_at", "expires_at")):
+                return None
+            paths = _strict_json(row["allowed_paths"])
+            payload = _strict_json(row["payload"])
+            if type(paths) is not list or any(type(path) is not str for path in paths):
+                return None
             event = EventEnvelope(
                 event_id=row["event_id"], schema=row["schema"], correlation_id=row["correlation_id"],
                 project_id=row["project_id"], task_id=row["task_id"], sender_agent=row["sender_agent"],
                 recipient_agent=row["recipient_agent"], event_type=row["event_type"],
                 operation=row["operation"], base_commit=row["base_commit"],
-                allowed_paths=tuple(json.loads(row["allowed_paths"])),
-                payload=json.loads(row["payload"]), issued_at=row["issued_at"],
+                allowed_paths=tuple(paths), payload=payload, issued_at=row["issued_at"],
                 expires_at=row["expires_at"], sequence=row["sequence"],
                 idempotency_key=row["idempotency_key"], signature=row["signature"])
-            try:
-                event.validate(now=event.issued_at)
-            except ProtocolError:
-                continue
+            # Archived validity is evaluated at issuance, never as permission to act now.
+            event.validate(now=event.issued_at)
             secret = self.secrets.get(event.sender_agent)
             if secret is None:
-                continue
+                return None
             expected = hmac.new(secret.encode(), _canonical(event.unsigned()), hashlib.sha256).hexdigest()
             if not hmac.compare_digest(event.signature, expected):
-                continue
-            verified.append((row["rowid"], event))
-        return verified
+                return None
+            return event
+        except (ProtocolError, ValueError, TypeError, AttributeError, OverflowError, RecursionError):
+            return None
+
+    def verified_event_page(self, project_id: str, *, after_rowid: int = 0,
+                            limit: int = 100) -> dict[str, Any]:
+        """Bounded raw-row scan with progress across invalid archived envelopes.
+
+        The cursor is the last scanned row, not the last valid/visible event.
+        HMAC/schema verification proves historical integrity only: callers must
+        separately enforce current reader authorization and execution consent.
+        """
+        if type(project_id) is not str or not PROJECT_RE.fullmatch(project_id):
+            raise ProtocolError("invalid project_id")
+        if type(after_rowid) is not int or not 0 <= after_rowid <= 2**63 - 1:
+            raise ProtocolError("invalid rowid cursor")
+        if type(limit) is not int or not 1 <= limit <= 500:
+            raise ProtocolError("invalid page limit")
+        rows = self.db.execute(
+            "SELECT rowid, * FROM events WHERE project_id=? AND rowid>? ORDER BY rowid LIMIT ?",
+            (project_id, after_rowid, limit + 1)).fetchall()
+        scanned = rows[:limit]
+        events: list[tuple[int, EventEnvelope]] = []
+        for row in scanned:
+            event = self._verified_row(row)
+            if event is not None:
+                events.append((row["rowid"], event))
+        return {"events": events,
+                "next_after_rowid": scanned[-1]["rowid"] if scanned else after_rowid,
+                "has_more": len(rows) > limit}
 
 
 class TaskBoard:
