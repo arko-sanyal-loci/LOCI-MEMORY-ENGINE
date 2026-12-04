@@ -172,9 +172,10 @@ def get_method_trust(
     trust and no distrust, matching the A1/A2 floor behaviour documented in
     ethics.py::KNOWN_OPEN_GAPS['method_outcome_negative_evidence_floors_at_alpha'].
     """
+    day = current_day if current_day is not None else time.time() / 86400.0
+    _, day, _, _ = validate_goodwill_input(1.0, day)
     if method_id not in _REGISTRY:
         return 0.0
-    day = current_day if current_day is not None else time.time() / 86400.0
     return _REGISTRY[method_id].ledger.compute_active_v_good(day)
 
 
@@ -245,9 +246,10 @@ def record_root_cause_and_restore(
 
 def method_summary(method_id: str, current_day: Optional[float] = None) -> Dict:
     """Full status for one method — useful for diagnostics and council input."""
+    day = current_day if current_day is not None else time.time() / 86400.0
+    _, day, _, _ = validate_goodwill_input(1.0, day)
     if method_id not in _REGISTRY:
         return {"method_id": method_id, "registered": False, "v_good": 0.0}
-    day = current_day if current_day is not None else time.time() / 86400.0
     rec = _REGISTRY[method_id]
     return {
         "method_id": method_id,

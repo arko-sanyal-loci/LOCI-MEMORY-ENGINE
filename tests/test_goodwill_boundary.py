@@ -101,3 +101,10 @@ print(json.dumps({'response':r, 'value':ledger.compute_active_v_good(0)}))
     assert result['response']['error']['code'] == -32004
     assert 'result' not in result['response']
     assert result['value'] == 0
+
+
+@pytest.mark.parametrize('query', [goodwill.get_method_trust, goodwill.method_summary])
+def test_unknown_method_query_does_not_hide_invalid_date(query, monkeypatch):
+    monkeypatch.setattr(goodwill, '_REGISTRY', {})
+    with pytest.raises(ValueError):
+        query('unknown', current_day=float('nan'))

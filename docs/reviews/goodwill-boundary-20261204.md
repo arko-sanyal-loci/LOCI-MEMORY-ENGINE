@@ -6,7 +6,7 @@ implementation. B6 method goodwill, B7 gratitude and factual trust stay distinct
 
 The B6 writer now rejects nonfinite/non-real/bool numeric evidence, negative
 weights, nonboolean permanence flags, weighted overflow and formative accumulation
-overflow before changing ledger state. Finite nonpositive deltas retain their
+overflow before changing ledger state. Otherwise-valid finite nonpositive deltas retain their
 legacy no-op behavior. The active-value query rejects invalid dates. Method
 registration and positive/restoration wrappers validate before creating method or
 root-cause metadata. Existing finite decay and non-offsetting clearance remain.
@@ -22,8 +22,8 @@ endpoint receive a structured unavailable response. No new RPC write capability
 or authenticated tenant admission is supplied by this patch.
 
 Validation on main 00af56e9c4961c03950761ad58ad170691bcaac5:
-524 tests passed, 8 Ollama tests skipped and 8 subtests passed. Targeted boundary
-and existing unified-core tests: 28 passed. Lint has no new diagnostics and the
+526 tests passed, 8 Ollama tests skipped and 8 subtests passed. Targeted boundary
+and existing unified-core tests: 30 passed. Lint has no new diagnostics and the
 engine manifest is regenerated. RPC regression invokes the real handler in a
 subprocess with temporary fixture storage; no live daemon is started.
 
@@ -34,3 +34,7 @@ migration; independently reviewed bounded voluntary-return options. Existing B7
 unbounded allocation is not connected to new automation. No automatic rewards,
 repayment debt, cross-user profiles, trust changes, outbound messages or live
 service/database changes occur here.
+
+Independent review found an unknown-method query date fast path; validation now
+precedes that path in both public queries, with two regressions. The numeric
+ledger atomicity and fail-closed RPC scope were also reviewed.
