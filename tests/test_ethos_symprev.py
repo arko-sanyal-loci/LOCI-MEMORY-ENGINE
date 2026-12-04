@@ -1,6 +1,6 @@
 import pytest
 
-from ethos_symprev import (
+from loci_engine.ethos_symprev import (
     EventKind,
     Impact,
     derive,
@@ -98,3 +98,44 @@ def test_reinforcement_requires_observed_application_outcome():
         predicted_grade=3, observed_grade=5, verified_output=1
     ) == 0
 
+
+
+@pytest.mark.parametrize("weight", [float("nan"), float("inf"), -float("inf"), -1, 0])
+def test_invalid_impact_weight_is_rejected(weight):
+    with pytest.raises(ValueError, match="weights"):
+        derive(event=EventKind.APPLY, application="fixture",
+               impacts=[Impact("fixture", .1, 1, 0, 0, 0, 0, weight=weight)],
+               verified_output=1, semantic_rationale="synthetic numerical validation")
+
+
+def test_overflowing_total_weight_is_rejected():
+    with pytest.raises(ValueError, match="weights"):
+        derive(event=EventKind.APPLY, application="fixture",
+               impacts=[Impact("fixture", .1, 1, 0, 0, 0, 0, weight=1e308)] * 2,
+               verified_output=1, semantic_rationale="synthetic numerical validation")
+
+
+@pytest.mark.parametrize("epsilon", [0, -1, float("nan"), float("inf"), -float("inf"), 5e-324])
+def test_invalid_or_overflowing_epsilon_is_rejected(epsilon):
+    with pytest.raises(ValueError, match="epsilon"):
+        derive(event=EventKind.APPLY, application="fixture",
+               impacts=[Impact("fixture", 0, 0, 0, 0, 0, 0)],
+               verified_output=1, semantic_rationale="synthetic numerical validation", epsilon=epsilon)
+
+
+@pytest.mark.parametrize("grade", [True, False, 1.5, 2.0, float("nan"), float("inf"), -1, 8])
+@pytest.mark.parametrize("field", ["predicted_grade", "observed_grade"])
+def test_reinforcement_accepts_only_discrete_valid_grades(grade, field):
+    values = dict(predicted_grade=3, observed_grade=2, verified_output=.9)
+    values[field] = grade
+    with pytest.raises(ValueError, match="grades"):
+        outcome_reinforcement(**values)
+
+
+def test_zero_weight_entity_is_allowed_with_positive_total():
+    result = derive(event=EventKind.APPLY, application="fixture",
+                    impacts=[Impact("fixture", 0, 0, 0, 0, 0, 0, weight=0),
+                             Impact("fixture", 0, 0, 0, 0, 0, 0)],
+                    verified_output=1, semantic_rationale="synthetic numerical validation")
+    assert result.mean_cost == result.eth_value == 0
+    assert result.grade == 0

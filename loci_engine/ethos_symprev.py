@@ -148,16 +148,22 @@ def derive(
     rows = tuple(impacts)
     if not rows:
         raise ValueError("at least one affected entity is required")
+    epsilon = float(epsilon)
+    if not math.isfinite(epsilon) or epsilon <= 0.0:
+        raise ValueError("epsilon must be positive and finite")
     weights = [float(row.weight) for row in rows]
-    if any(weight < 0.0 for weight in weights) or sum(weights) <= 0.0:
-        raise ValueError("impact weights must be non-negative with positive sum")
-    costs = [_impact_cost(row) for row in rows]
     total_weight = sum(weights)
+    if (any(not math.isfinite(weight) or weight < 0.0 for weight in weights)
+            or not math.isfinite(total_weight) or total_weight <= 0.0):
+        raise ValueError("impact weights must be finite and non-negative with finite positive sum")
+    costs = [_impact_cost(row) for row in rows]
     mean_cost = sum(w * c for w, c in zip(weights, costs)) / total_weight
     concentrated_cost = max(costs)
     eth_value = min(1.0, (1.0 - tail) * mean_cost + tail * concentrated_cost)
     grade = max(0, min(7, math.ceil(7.0 * eth_value)))
     excellence = output / (epsilon + eth_value)
+    if not math.isfinite(excellence):
+        raise ValueError("epsilon produces non-finite excellence")
     # Knowledge heat is never reduced by ethical application guidance.
     # Application heat is purpose-sensitive: destructive use cools while
     # prevention, containment, and repair become salient when their expected
@@ -208,7 +214,8 @@ def outcome_reinforcement(
     ``NonOffsettingGoodwillLedger.record_goodwill``; it never offsets the next
     action's independent application score.
     """
-    if not 0 <= predicted_grade <= 7 or not 0 <= observed_grade <= 7:
+    if (type(predicted_grade) is not int or type(observed_grade) is not int
+            or not 0 <= predicted_grade <= 7 or not 0 <= observed_grade <= 7):
         raise ValueError("grades must be within 0..7")
     output = _unit(verified_output, "verified_output")
     if observed_grade > predicted_grade:
