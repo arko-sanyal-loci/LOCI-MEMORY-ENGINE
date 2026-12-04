@@ -21,6 +21,15 @@ spark-warehouse/
 *.orc
 
 context2.db*
+# Memory stores stay per-user and local; never commit them
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+chroma/
+.chroma/
+loci_data/
 glassbox_ledger.jsonl*
 feedback_ledger.jsonl*
 agent_registry.json
