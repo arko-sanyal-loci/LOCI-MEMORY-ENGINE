@@ -1,0 +1,21 @@
+# Database isolation review — 2026-12-04
+
+Code-only review; no live user database records inspected or migrated.
+
+## PR reconciliation
+
+Open LOCI PRs: #10 consent journal, #12 stream adapter stacked on #10, #13 application ethics guidance, #16 governance observations, #17 MCP sync, #18 coordination bus, #19 combined #17/#18 staging, #11 licensing. Do not merge #19 and independently reapply its source patches. Review candidate f9daa96 is separate from remote #19 head78785895; their test receipts are not interchangeable.
+
+## Confirmed risks on inspected main
+
+- rag/config.py chooses a process-global RAG_DB_PATH (or legacy alias/default). Both pipeline ingestion and queries open this same store. A single shared process is not automatically multi-user isolated.
+- vectors.py upserts by chunk_id alone and retrieves dense/FTS results without user predicates. Same source/page/offset identifiers collide if different users share the file. Heat updates also occur in that file.
+- storage.py and node_sync_daemon.py default to one LOCI_DB_PATH. Core lexical search is unscoped; namespace/source filters are optional; supersession updates by global ID. A namespace label is not an authorization boundary.
+- Arc main loopback ledger access is network-local access, not authenticated user identity. Self-selected interaction profiles are explicitly not authenticated identities.
+- Legacy mac-install vault scripts reference a shared locked-segment directory. This is not evidence of a per-user private vault, nor evidence that the current workstation uses it.
+
+## Reconciliation boundary
+
+Use distinct physical SQLite files for authenticated principal + workspace + work/personal scope, including corresponding FTS/vector/heat data and WAL/SHM sidecars. Keep consent and importance independent. Refuse missing identity, foreign owner bindings and unauthorized personal opens. Embedding similarity cannot establish ownership or consent. Separate databases protect against accidental routing errors; same-OS-user/root malicious access requires stronger OS/process/key boundaries.
+
+An additive scoped storage API is under development on this review branch. Existing entrypoints remain single-user until explicitly wired through trusted authentication and tested. Do not advertise live isolation or migrate unknown records based on inferred ownership. Existing mixed stores require a read-only provenance inventory, explicit ownership mapping, verified backups and quarantining ambiguous records before migration. Never merge private vaults to resolve code conflicts.
