@@ -20,8 +20,9 @@ task association. No history migration or production activation is included.
 
 The bus remains trusted-agent/project coordination, not an admitted multiuser
 queue. It lacks canonical verified user/workspace/current-consent admission,
-atomic state/event/sink delivery, atomic lease claims, current human-policy
-checks on verified replay and canonical private storage-path guards. Process-local keys/policies and key rotation/restart behavior
+durable external sink/outbox delivery, current human-policy checks on verified
+replay and canonical private storage-path guards. Task state/event writes and
+lease checks now share a serialized transaction; see coordination-atomic-state-20261204.md. Process-local keys/policies and key rotation/restart behavior
 also need an explicit deployment contract. Existing HMAC, project/operation
 allowlists, replay detection, payload bounds, leases and reviewer gates remain
 useful within their existing local trust boundary.

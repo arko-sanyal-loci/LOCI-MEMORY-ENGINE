@@ -43,9 +43,10 @@ its focused migration note. It does not resolve these separately observed issues
 - Historical verification uses issued time, not current human access admission.
   Malformed rows now skip independently and cursor pages advance over them.
   Signature validity still cannot substitute for revocation or eligibility checks.
-- Task mutation and event publication are separate commits; task claim lacks a
-  transactional compare-and-set across processes. Sink writes follow event commit;
-  no durable outbox reconciles an interrupted sink delivery automatically.
+- Task mutations and signed event insertion now share a BEGIN IMMEDIATE
+  transaction; claims check ownership while holding its write lock. External sink
+  callbacks still follow commit, with explicit delivery-unknown errors but no
+  durable outbox for crash recovery or ordered automatic delivery.
 - Agent secrets/policies are process-local. Restart/key rotation, legacy history
   verification, private file permissions and service identities need an explicit
   migration/key-retention policy. The current SQLite path setup is not the
@@ -65,7 +66,8 @@ references, never inferred ownership, arbitrary private prompts or account grant
 An explicit revocable grant is needed again at payload fetch, model admission and
 result delivery; already admitted work has a defined cancellation limit.
 
-Before deployment, test atomic lease contention and revision/outbox crash recovery,
+Atomic task/lease contention is now covered by synthetic tests. Before deployment,
+test durable outbox crash recovery and actual consent-bound delivery,
 current revocation before every delivery, two users with the same task IDs, stable
 cursor replay across senders, malformed/tampered/legacy records, key rotation and
 restore. Existing unknown-write states need authoritative reconciliation, not an

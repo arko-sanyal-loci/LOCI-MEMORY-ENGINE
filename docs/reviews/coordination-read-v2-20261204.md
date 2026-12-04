@@ -32,7 +32,8 @@ and before returning, and preserves sender/recipient visibility filtering. This
 is trusted-agent project authorization, not verified human/workspace/consent
 admission. Historical signature validation uses the original issue time; an old
 valid signature is not a fresh execution grant or permission to retrieve private
-memories. State/event/sink atomicity, process-safe claims, current human consent,
+memories. Task/event writes and claim checks now share a serialized transaction.
+Durable external sink/outbox delivery, current human consent,
 key rotation and private filesystem guards remain release gates. No private
 memory queue, new HTTP listener, archival repair or live service is activated.
 
