@@ -1,0 +1,58 @@
+[
+  {
+    "query": "calibration",
+    "selected": [
+      "confidence",
+      "revisions",
+      "agreement"
+    ],
+    "direct_answer_first": true,
+    "budget_unit": "utf8_bytes",
+    "context_used": 575,
+    "context_budget": 720,
+    "token_budget_enforced": false
+  },
+  {
+    "query": "alternation",
+    "selected": [
+      "cycles",
+      "exact",
+      "ssh",
+      "scopes"
+    ],
+    "direct_answer_first": true,
+    "budget_unit": "utf8_bytes",
+    "context_used": 711,
+    "context_budget": 720,
+    "token_budget_enforced": false
+  },
+  {
+    "query": "withdrawal",
+    "selected": [
+      "revoke",
+      "scopes",
+      "compression",
+      "audio",
+      "camera",
+      "heat"
+    ],
+    "direct_answer_first": true,
+    "budget_unit": "utf8_bytes",
+    "context_used": 1109,
+    "context_budget": 1120,
+    "token_budget_enforced": false
+  },
+  {
+    "query": "shrink",
+    "selected": [
+      "compression",
+      "scopes",
+      "revoke"
+    ],
+    "direct_answer_first": true,
+    "budget_unit": "utf8_bytes",
+    "context_used": 614,
+    "context_budget": 720,
+    "token_budget_enforced": false
+  }
+]

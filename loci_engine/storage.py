@@ -14,6 +14,7 @@ from typing import Dict, List, Any, Optional
 
 from loci_engine.heat import ALPHA_FLOOR
 from loci_engine.secrets_guard import redact
+from loci_engine.semantic_relevance import lexical_overlap
 
 DB_PATH = os.getenv("LOCI_DB_PATH", os.path.expanduser("~/loci-memory-engine/context2.db"))
 
@@ -193,8 +194,16 @@ class StorageEngine:
         namespace: Optional[str] = None,
         source_actor: Optional[str] = None,
         limit: int = 500,
+        query: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
-        """Return active memory_item rows as dicts, pre-filtered for CARD."""
+        """Return active candidates, preserving filters before the limit.
+
+        Optional query ranks lexical relevance before heat so cold matching
+        rows can enter CARD. This is not verified user authorization, complete
+        semantic retrieval, or permission to inspect another user database.
+        """
+        if type(limit) is not int or not 1<=limit<=10000:raise ValueError("bounded positive candidate limit required")
+        if query is not None and type(query) is not str:raise ValueError("query must be string")
         clauses = ["status = 'active'"]
         params: list = []
 
@@ -210,9 +219,12 @@ class StorageEngine:
 
         with self._get_connection() as conn:
             cur = conn.cursor()
+            order="heat DESC"
+            if query is not None:
+                conn.create_function("loci_query_relevance",1,lambda text:lexical_overlap(query,text),deterministic=True)
+                order="loci_query_relevance(canonical_text) DESC, heat DESC"
             cur.execute(
-                f"SELECT * FROM memory_item WHERE {where} "
-                f"ORDER BY heat DESC LIMIT ?",
+                f"SELECT * FROM memory_item WHERE {where} ORDER BY {order} LIMIT ?",
                 params,
             )
             rows = cur.fetchall()

@@ -1,0 +1,4 @@
+time=2026-12-04T19:22:42.537+06:00 level=INFO source=sched.go:664 msg="gpu memory" id=0 library=Vulkan available="28.2 GiB" free="28.7 GiB" minimum="457.0 MiB" overhead="0 B"
+llama_prepare_model_devices: using device Vulkan0 (Intel(R) Graphics (BMG G31)) (0000:04:00.0) - 29335 MiB free
+load_tensors: offloading 11 repeating layers to GPU
+load_tensors: offloaded 13/13 layers to GPU

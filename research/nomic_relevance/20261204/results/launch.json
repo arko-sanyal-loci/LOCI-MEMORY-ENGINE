@@ -1,0 +1,8 @@
+{
+  "started_utc": "2026-12-04T13:22:42Z",
+  "files": {
+    "protocol.json": "214fdf51485ab8683257ccfb05136c2e73dfa6a36393908205d4b1bf6445d267",
+    "run.py": "63d00b3428001f926e49e4d4faefa2c18f613365136d280a18e05b6d628c9515",
+    "semantic_relevance.py": "0868e784e4065e6c04775870681542c2e7162cfbc50574fa88110a1dded26065"
+  }
+}

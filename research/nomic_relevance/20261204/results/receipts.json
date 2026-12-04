@@ -1,0 +1,68 @@
+[
+  {
+    "kind": "document",
+    "elapsed_seconds": 0.556556586001534,
+    "n": 16,
+    "response": {
+      "model": "nomic-embed-text:v1.5",
+      "total_duration": 554537690,
+      "load_duration": 348593554,
+      "prompt_eval_count": 512
+    },
+    "residency": [
+      {
+        "name": "nomic-embed-text:v1.5",
+        "model": "nomic-embed-text:v1.5",
+        "size": 335743549,
+        "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "nomic-bert",
+          "families": [
+            "nomic-bert"
+          ],
+          "parameter_size": "137M",
+          "quantization_level": "F16"
+        },
+        "expires_at": "2026-12-04T19:23:42.996331906+06:00",
+        "size_vram": 335743549,
+        "context_length": 2048,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  {
+    "kind": "query",
+    "elapsed_seconds": 0.05575025799771538,
+    "n": 8,
+    "response": {
+      "model": "nomic-embed-text:v1.5",
+      "total_duration": 54478224,
+      "load_duration": 437471,
+      "prompt_eval_count": 154
+    },
+    "residency": [
+      {
+        "name": "nomic-embed-text:v1.5",
+        "model": "nomic-embed-text:v1.5",
+        "size": 335743549,
+        "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "nomic-bert",
+          "families": [
+            "nomic-bert"
+          ],
+          "parameter_size": "137M",
+          "quantization_level": "F16"
+        },
+        "expires_at": "2026-12-04T19:23:43.053822363+06:00",
+        "size_vram": 335743549,
+        "context_length": 2048,
+        "runner": "llamacpp"
+      }
+    ]
+  }
+]

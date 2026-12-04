@@ -1,0 +1,97 @@
+{
+  "design": "post-hoc adversarial heat-sensitivity fixture using already-exposed labels/vectors; not independent heldout validation",
+  "original_source_sha256": "704074117f4c23dd1c49c3a5c72be641ddba5a9ccc6bf2ec21368daf9a97345e",
+  "cases": [
+    {
+      "query": "calibration",
+      "original": {
+        "selected_ids": [
+          "ssh",
+          "keys",
+          "scopes",
+          "heat",
+          "revisions"
+        ],
+        "direct_answer_first": false
+      },
+      "repaired": {
+        "selected_ids": [
+          "confidence",
+          "revisions",
+          "agreement",
+          "phone"
+        ],
+        "direct_answer_first": true
+      }
+    },
+    {
+      "query": "alternation",
+      "original": {
+        "selected_ids": [
+          "ssh",
+          "keys",
+          "scopes",
+          "heat",
+          "revisions"
+        ],
+        "direct_answer_first": false
+      },
+      "repaired": {
+        "selected_ids": [
+          "cycles",
+          "exact",
+          "ssh",
+          "scopes"
+        ],
+        "direct_answer_first": true
+      }
+    },
+    {
+      "query": "withdrawal",
+      "original": {
+        "selected_ids": [
+          "ssh",
+          "keys",
+          "scopes",
+          "heat",
+          "revisions",
+          "phone",
+          "local"
+        ],
+        "direct_answer_first": false
+      },
+      "repaired": {
+        "selected_ids": [
+          "revoke",
+          "scopes",
+          "compression",
+          "audio",
+          "camera",
+          "heat"
+        ],
+        "direct_answer_first": true
+      }
+    },
+    {
+      "query": "shrink",
+      "original": {
+        "selected_ids": [
+          "ssh",
+          "keys",
+          "scopes",
+          "heat",
+          "revisions"
+        ],
+        "direct_answer_first": false
+      },
+      "repaired": {
+        "selected_ids": [
+          "compression",
+          "scopes",
+          "revoke"
+        ],
+        "direct_answer_first": true
+      }
+    }
+  ]
+}
