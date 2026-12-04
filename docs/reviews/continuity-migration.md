@@ -10,7 +10,7 @@ The platform administrator may review code, schemas, deployments and account con
 
 ## Current implementation gaps
 
-- `loci_engine/tenant_storage.py` protects owner bindings but `put()` still replaces an entry's value. It does not enforce immutable memory history.
+- `loci_engine/tenant_storage.py` now appends guarded revisions with an explicit migration for its bound KV format; see [tenant history](tenant-history.md). This opt-in substrate is not yet connected to existing live stores or authenticated user flows.
 - `loci_engine/storage.py` preserves some superseded text but mutates status/validity and structured content. Comments describing append-only behaviour exceed what is enforced.
 - `loci_engine/vectors.py` replaces chunks. Treat this as a rebuildable projection only after an authoritative immutable history exists.
 - Current retrieval filters are not a complete authenticated principal/workspace/fresh-consent boundary. Existing profile labels and localhost checks in Arc are not human authentication.
