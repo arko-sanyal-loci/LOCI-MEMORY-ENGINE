@@ -7,7 +7,7 @@ class FakeJournal:
         self.calls = []
     def consent_status(self):
         return {"user": {"granted": self.granted, "consent_version": 1}}
-    def append_features(self, scope, features, *, source, occurred_at=None):
+    def append_features(self, scope, features, *, source, occurred_at=None, expected_consent_version=None):
         self.calls.append((scope, dict(features), source, occurred_at))
         return {"event_hash": "a" * 64}
 

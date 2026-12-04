@@ -184,7 +184,8 @@ class RagAppendixJournal:
                 for scope in sorted(SCOPES)}
 
     def append_features(self, scope: str, features: dict[str, str | int | float | bool],
-                        *, source: str, occurred_at: float | None = None) -> dict[str, Any]:
+                        *, source: str, occurred_at: float | None = None,
+                        expected_consent_version: int | None = None) -> dict[str, Any]:
         """Append one derived feature observation after scope consent is granted.
 
         Values are categorical labels, not source media or free-form text. A
@@ -196,6 +197,11 @@ class RagAppendixJournal:
         granted, version = self._state(scope)
         if not granted:
             raise ConsentRequired(f"active {scope} consent is required")
+        if expected_consent_version is not None:
+            if type(expected_consent_version) is not int or expected_consent_version <= 0:
+                raise ValueError("expected_consent_version must be a positive integer")
+            if version != expected_consent_version:
+                raise ConsentRequired("consent changed since turn admission")
         source = _token(source, "source")
         if not isinstance(features, dict) or not features:
             raise ValueError("features must be a non-empty mapping")
