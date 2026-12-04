@@ -39,11 +39,13 @@ optimisation is a future step once the migration lands.
 from __future__ import annotations
 
 import time
-import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-from loci_engine.unified_core import NonOffsettingGoodwillLedger, GoodwillEvent
+from loci_engine.unified_core import NonOffsettingGoodwillLedger
+from loci_engine.unified_core import GoodwillEvent as _GoodwillEvent
+
+GoodwillEvent = _GoodwillEvent  # Public compatibility re-export
 
 # ---------------------------------------------------------------------------
 # Constants
