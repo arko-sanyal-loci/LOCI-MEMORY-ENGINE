@@ -20,6 +20,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Source-only dependency evidence helper (Python 3.11+).
+evidence = ["packaging>=24"]
 # coordination_bus/mcp_server.py uses mcp.server.fastmcp, renamed in mcp 2.x.
 mcp = ["mcp>=1.2,<2"]
 bridge = ["fastapi>=0.110", "pydantic>=2"]
