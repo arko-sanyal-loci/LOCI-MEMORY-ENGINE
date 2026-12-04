@@ -41,7 +41,8 @@ All settings are environment-overridable via `rag/config.py`:
 | `RAG_EMBEDDING_MODEL` | `nomic-embed-text` | Embedding model |
 | `RAG_LLM_MODEL` | `llama3.2` | Compact-lane generation model |
 | `RAG_EXPAND_HOST` / `RAG_EXPAND_MODEL` | unset | Expand-lane (high-param) model |
-| `RAG_CHROMA_DB_PATH` | `./chroma_db` | sqlite-vec+FTS5 store path |
+| `RAG_DB_PATH` | `./loci_rag.db` | SQLite file containing chunks, vectors and FTS indexes |
+| `RAG_CHROMA_DB_PATH` | unset | Deprecated fallback used only when `RAG_DB_PATH` is empty or unset; must name a SQLite file, not a legacy directory |
 | `RAG_DATA_DIR` | `./data` | Document ingestion directory |
 | `RAG_CHUNK_SIZE` / `RAG_CHUNK_OVERLAP` | `500` / `50` | Chunking parameters |
 

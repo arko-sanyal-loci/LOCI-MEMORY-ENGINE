@@ -18,4 +18,16 @@ Open LOCI PRs: #10 consent journal, #12 stream adapter stacked on #10, #13 appli
 
 Use distinct physical SQLite files for authenticated principal + workspace + work/personal scope, including corresponding FTS/vector/heat data and WAL/SHM sidecars. Keep consent and importance independent. Refuse missing identity, foreign owner bindings and unauthorized personal opens. Embedding similarity cannot establish ownership or consent. Separate databases protect against accidental routing errors; same-OS-user/root malicious access requires stronger OS/process/key boundaries.
 
-An additive scoped storage API is under development on this review branch. Existing entrypoints remain single-user until explicitly wired through trusted authentication and tested. Do not advertise live isolation or migrate unknown records based on inferred ownership. Existing mixed stores require a read-only provenance inventory, explicit ownership mapping, verified backups and quarantining ambiguous records before migration. Never merge private vaults to resolve code conflicts.
+The additive scoped storage API is implemented on this review branch with15 focused tests. It is opt-in and has not migrated any live database. Existing entrypoints remain single-user until explicitly wired through trusted authentication and tested. Do not advertise live isolation or migrate unknown records based on inferred ownership. Existing mixed stores require a read-only provenance inventory, explicit ownership mapping, verified backups and quarantining ambiguous records before migration. Never merge private vaults to resolve code conflicts.
+
+
+## Next integration acceptance criteria
+
+1. Resolve principal and workspace from a server-owned authenticated session before opening a store. Request-body profile names, embedding similarity, heat and OS username cannot grant access.
+2. Wire ingest, dense/FTS search, heat updates, supersession and sync through the same scope resolver. Remove implicit shared-path fallback from these multi-user entrypoints; retain an explicitly single-user compatibility mode only where documented.
+3. Test two principals with identical document/chunk IDs and distinguishable synthetic content. Neither lexical nor semantic retrieval, sync output, heat updates or tombstones may cross their database boundary. Repeat with two workspaces for one principal.
+4. Test work/personal separation, missing identity, expired/revoked authentication and absent/revoked personal consent on every operation. Retained handles must not bypass a new consent decision.
+5. Keep existing mixed stores read-only until provenance establishes explicit ownership. Inventory counts and hashes without exporting record text. Quarantine ambiguous ownership; do not infer a user from content or Nomic similarity.
+6. Before an authorized migration, create consistent SQLite backups including committed WAL state, verify restore in an isolated directory, compare record/index counts and content hashes, and retain a reversible migration ledger. Never replace or delete the originals as part of a test.
+
+These are acceptance criteria, not completed checks. Production separation remains unverified until the authenticated entrypoints and end-to-end negative tests pass.

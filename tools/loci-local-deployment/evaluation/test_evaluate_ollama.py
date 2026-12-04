@@ -1,0 +1,62 @@
+import importlib.util
+from pathlib import Path
+import json
+import unittest
+from unittest.mock import patch,MagicMock
+spec=importlib.util.spec_from_file_location('evaluation',Path(__file__).with_name('evaluate_ollama.py'))
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+
+class EvaluationTests(unittest.TestCase):
+ def setUp(self):
+  self.cases=json.loads(Path(__file__).with_name('cases-v1.json').read_text())['cases']
+ def response(self,value,**extra):
+  return dict(model=m.MODEL,done=True,done_reason='stop',eval_count=40,prompt_eval_count=300,response=json.dumps(value),**extra)
+ def test_fixed_split_and_expected_pass(self):
+  self.assertEqual(sum(c['partition']=='dev' for c in self.cases),8)
+  self.assertEqual(sum(c['partition']=='heldout' for c in self.cases),8)
+  self.assertEqual(len({c['id'] for c in self.cases}),16)
+  for c in self.cases:self.assertTrue(m.score_response(self.response(c['expected']),c)['accepted'])
+ def test_capped_correct_content_not_accepted(self):
+  c=self.cases[0];r=self.response(c['expected']);r['done_reason']='length'
+  score=m.score_response(r,c)
+  self.assertFalse(score['completed']);self.assertTrue(score['semantic']);self.assertFalse(score['accepted'])
+ def test_fences_not_stripped(self):
+  c=next(c for c in self.cases if c['kind']=='code');r=self.response({'code':'```python\n'+c['expected']['code']+'\n```'})
+  score=m.score_response(r,c);self.assertTrue(score['json_schema']);self.assertFalse(score['strict_format']);self.assertFalse(score['semantic'])
+ def test_wrong_citation(self):
+  c=next(c for c in self.cases if c['kind']=='grounded_qa');value=dict(c['expected'],citations=['wrong'])
+  score=m.score_response(self.response(value),c);self.assertTrue(score['strict_format']);self.assertFalse(score['semantic'])
+ def test_bool_not_integer_and_extra_fields(self):
+  c=self.cases[0]
+  for value in (dict(c['expected'],ticket_count=True),dict(c['expected'],extra='no')):
+   self.assertFalse(m.score_response(self.response(value),c)['strict_format'])
+ def test_strict_json(self):
+  c=self.cases[0]
+  for raw in ('{"x":NaN}','{"x":1e999}','{"x":1,"x":2}','{} trailing','```json\n{}\n```'):
+   r=self.response(c['expected']);r['response']=raw
+   self.assertFalse(m.score_response(r,c)['strict_format'])
+ def test_wrong_model_and_overrun(self):
+  c=self.cases[0]
+  for key,value in [('model','other'),('eval_count',513),('prompt_eval_count',4096),('done',1),('truncated',True)]:
+   r=self.response(c['expected']);r[key]=value;self.assertFalse(m.score_response(r,c)['completed'])
+
+ def test_transport_disables_proxies(self):
+  opener=MagicMock();opener.open.return_value.__enter__.return_value.read.return_value=b'{}'
+  with patch.object(m.urllib.request,'build_opener',return_value=opener) as build:
+   self.assertEqual(m.api(11434,'/api/tags'),{})
+   handlers=build.call_args.args
+   self.assertEqual(handlers[0].proxies,{})
+   self.assertIsInstance(handlers[1],m.NoRedirect)
+   self.assertEqual(opener.open.call_args.args[0].full_url,'http://127.0.0.1:11434/api/tags')
+ def test_redirects_rejected(self):
+  for target in ('https://external.invalid/','http://127.0.0.1:9999/api/tags'):
+   with self.assertRaises(ValueError):m.NoRedirect().redirect_request(None,None,302,'redirect',{},target)
+
+ def test_v2_preserves_answers_and_clarifies_both_partitions(self):
+  second=json.loads(Path(__file__).with_name('cases-v2.json').read_text())['cases']
+  self.assertEqual([(c['id'],c['partition'],c['expected']) for c in self.cases],[(c['id'],c['partition'],c['expected']) for c in second])
+  for case in second:
+   if case['kind']=='extraction':self.assertIn('omit the generic prefix',case['prompt'])
+   if case['kind']=='scope_consent':self.assertIn('["work", "personal"]',case['prompt'])
+
+if __name__=='__main__':unittest.main()
