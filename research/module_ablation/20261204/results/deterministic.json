@@ -1,0 +1,36 @@
+{
+  "loops": {
+    "consecutive": {
+      "without_guard_steps": 6,
+      "with_guard_steps": 3,
+      "tripped": true
+    },
+    "alternating": {
+      "without_guard_steps": 6,
+      "with_guard_steps": 6,
+      "tripped": false
+    },
+    "changed_parameters": {
+      "without_guard_steps": 6,
+      "with_guard_steps": 6,
+      "tripped": false
+    }
+  },
+  "versions": {
+    "claude": {
+      "default_detection_has_lvc": false,
+      "default_lvc_valid": null,
+      "negative_confidence": {
+        "rejected": false,
+        "confidence": -0.1
+      }
+    },
+    "repair": {
+      "default_detection_has_lvc": true,
+      "default_lvc_valid": false,
+      "negative_confidence": {
+        "rejected": true
+      }
+    }
+  }
+}

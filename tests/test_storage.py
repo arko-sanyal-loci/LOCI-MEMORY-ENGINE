@@ -92,3 +92,17 @@ class TestSessionIngester(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestQueryAwareCandidates(unittest.TestCase):
+    def test_cold_target_survives_pre_card_limit_and_filters_remain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            storage=StorageEngine(db_path=os.path.join(directory,'synthetic.sqlite'))
+            storage.insert_fact('target','allowed','Warranty expiry is June.',heat=.01,source_actor='agent-A')
+            storage.insert_fact('foreign','other','Warranty expiry is July.',heat=.99,source_actor='agent-B')
+            for i in range(60):
+                storage.insert_fact('noise'+str(i),'allowed','Office inventory item.',heat=.99,source_actor='agent-A')
+            old=storage.fetch_active_items(namespace='allowed',source_actor='agent-A',limit=5)
+            assert 'target' not in [r['id'] for r in old]
+            new=storage.fetch_active_items(namespace='allowed',source_actor='agent-A',limit=5,query='warranty expiry')
+            assert new[0]['id']=='target'
+            assert all(r['namespace']=='allowed' and r['source_actor']=='agent-A' for r in new)

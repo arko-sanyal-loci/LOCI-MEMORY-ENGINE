@@ -1,0 +1,40 @@
+{
+  "protocol_sha256": "d8734a26774358fd77d7163a733a9efb1ee963912d0fc7dc7a0269aa82cb8b01",
+  "training_scores": {
+    "4": 0.21286407999086213,
+    "8": 0.20893986759885266,
+    "16": 0.20808350684148347,
+    "32": 0.20910740704326353
+  },
+  "selected_forecast_tau": 16,
+  "test_horizons": {
+    "1": {
+      "n": 24,
+      "mean_squared_error": 0.2002416353866043,
+      "frozen_origin_mean_squared_error": 0.202044247691723,
+      "mean_support_index": 0.8745341988884007,
+      "mean_model_sd": 0.1607573884640618
+    },
+    "4": {
+      "n": 24,
+      "mean_squared_error": 0.14518670907819467,
+      "frozen_origin_mean_squared_error": 0.13568592066549343,
+      "mean_support_index": 0.7433540690551407,
+      "mean_model_sd": 0.2618398457134397
+    },
+    "8": {
+      "n": 24,
+      "mean_squared_error": 0.20434530085380234,
+      "frozen_origin_mean_squared_error": 0.2093555084769536,
+      "mean_support_index": 0.6194617242126171,
+      "mean_model_sd": 0.3255620411243541
+    }
+  },
+  "records": 72,
+  "seconds": 0.10078247199999169,
+  "code_hashes": {
+    "tau_gate.py": "3d288f808058da6fdafb4d72e44a115dc4ca1b20f14f1bdeefa441f45a3a173a",
+    "heat.py": "f5036d8f81a58ccadba2260aa2c9ce29bb537af2d61c77494100fd692db567a7"
+  },
+  "note": "No inference/GPU/private data. These are deterministic synthetic chronological diagnostics; no nominal interval coverage or production probability calibration claim."
+}

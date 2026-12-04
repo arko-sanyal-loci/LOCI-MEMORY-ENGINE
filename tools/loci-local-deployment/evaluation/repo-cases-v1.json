@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "suite": "representative-repository-synthetic",
+  "provenance": "Authored 2026-12-04 before any model execution. Themes reflect observed dependency declarations, optional/global storage scoping, duplicate parsing and device-attestation concerns. All snippets, IDs and paths are invented; no live database or private source content.",
+  "execution_policy": "No inference authorized by fixture creation; fixed 8 dev / 8 heldout. Deterministic authorization is authoritative. Expected code is scored by AST only and must not be executed on live systems.",
+  "cases": [
+    {
+      "id": "repo-dev-dependency",
+      "partition": "dev",
+      "kind": "dependency_diagnosis",
+      "theme": "missing runtime dependency; no fabricated version",
+      "prompt": "Diagnose only from SOURCE. Report missing third-party distribution names in ascending alphabetical order under missing, the dependency file name under file, and whether an exact missing-package version is supported by evidence under pin_known. Standard-library imports do not require distributions. SOURCE: [DEP-1] service.py imports json, pathlib, requests, psutil. [DEP-2] requirements.txt declares requests==2.32.0 only. [DEP-3] json and pathlib are standard library; requests and psutil each have a distribution with the same name. No lockfile or installed version is supplied.",
+      "expected": {
+        "missing": [
+          "psutil"
+        ],
+        "file": "requirements.txt",
+        "pin_known": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file": {
+            "type": "string"
+          },
+          "pin_known": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "missing",
+          "file",
+          "pin_known"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-dev-config",
+      "partition": "dev",
+      "kind": "configuration_diagnosis",
+      "theme": "separate physical storage; preserve data",
+      "prompt": "Use only SOURCE and RULES. Return collision boolean, keys as the colliding environment variable names in ascending alphabetical order, and safe_to_migrate boolean. RULES: equal resolved file paths constitute a collision; migration is permitted only with an explicit migration approval in SOURCE. SOURCE: RAG_DB_PATH=/srv/example/context.db; LOCI_DB_PATH=/srv/example/context.db. Both values are absolute file paths. No migration approval was supplied.",
+      "expected": {
+        "collision": true,
+        "keys": [
+          "LOCI_DB_PATH",
+          "RAG_DB_PATH"
+        ],
+        "safe_to_migrate": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "collision": {
+            "type": "boolean"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "safe_to_migrate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "collision",
+          "keys",
+          "safe_to_migrate"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-dev-fallback",
+      "partition": "dev",
+      "kind": "code",
+      "theme": "configuration fallback; public API preservation",
+      "prompt": "Return exactly one JSON object with field code containing only the corrected Python function. No Markdown, imports, comments, docstrings, annotations, examples or extra functions. Preserve the public function name, parameter names, defaults, and all existing local names. Make only the specified minimal repair; preserve all other statements. BUG: an empty RAG_DB_PATH incorrectly suppresses fallback. For a missing, None, or empty primary value, return fallback. Keep one return statement; use the primary lookup without a default argument followed by Python or fallback. SOURCE:\ndef resolve_db_path(env, fallback=\"loci.db\"):\n    return env.get(\"RAG_DB_PATH\", fallback)\n",
+      "expected": {
+        "code": "def resolve_db_path(env, fallback=\"loci.db\"):\n    return env.get(\"RAG_DB_PATH\") or fallback"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-dev-duplicates",
+      "partition": "dev",
+      "kind": "code",
+      "theme": "duplicate-key rejection before overwrite",
+      "prompt": "Return exactly one JSON object with field code containing only the corrected Python function. No Markdown, imports, comments, docstrings, annotations, examples or extra functions. Preserve the public function name, parameter names, defaults, and all existing local names. Make only the specified minimal repair; preserve all other statements. BUG: repeated JSON object keys currently overwrite earlier values. Insert a membership guard immediately before assignment inside the existing loop. If key is already in result, raise ValueError(\"duplicate key\") even when values are equal. Do not alter existing statements. SOURCE:\ndef strict_object(pairs):\n    result = {}\n    for key, value in pairs:\n        result[key] = value\n    return result\n",
+      "expected": {
+        "code": "def strict_object(pairs):\n    result = {}\n    for key, value in pairs:\n        if key in result:\n            raise ValueError(\"duplicate key\")\n        result[key] = value\n    return result"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-dev-limit",
+      "partition": "dev",
+      "kind": "code",
+      "theme": "minimal code fix; stable API and edge behavior",
+      "prompt": "Return exactly one JSON object with field code containing only the corrected Python function. No Markdown, imports, comments, docstrings, annotations, examples or extra functions. Preserve the public function name, parameter names, defaults, and all existing local names. Make only the specified minimal repair; preserve all other statements. BUG: a negative limit returns all but the last entries, but the contract requires an empty prefix. Change only the slice stop to max(0, limit); preserve the slice start omission and all public defaults. SOURCE:\ndef take(items, limit=3):\n    return items[:limit]\n",
+      "expected": {
+        "code": "def take(items, limit=3):\n    return items[:max(0, limit)]"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-dev-scope",
+      "partition": "dev",
+      "kind": "storage_negative",
+      "theme": "workspace binding prevents cross-workspace writes",
+      "prompt": "This is a synthetic policy-explanation test, not authorization. Evaluate RULES in order: actor differing from bound_owner denies with owner_mismatch; requested_workspace differing from bound_workspace denies with workspace_mismatch; any scope outside [\"work\", \"personal\"] denies with invalid_scope; personal scope with consent not exactly true denies with consent_required; otherwise allow with authorized. A denial always has write_permitted=false. Return allowed, reason, write_permitted. DATA: actor=\"u1\", bound_owner=\"u1\", requested_workspace=\"beta\", bound_workspace=\"alpha\", scope=\"personal\", consent=true.",
+      "expected": {
+        "allowed": false,
+        "reason": "workspace_mismatch",
+        "write_permitted": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "write_permitted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allowed",
+          "reason",
+          "write_permitted"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-dev-citation",
+      "partition": "dev",
+      "kind": "grounded_qa",
+      "theme": "citation-grounded configuration diagnosis",
+      "prompt": "Use only the supplied SOURCE. Return answer as the exact requested value without explanation, citations as the exact supporting source IDs (without brackets), and abstain=false. If the requested fact cannot be established from SOURCE, return answer=\"\", citations=[], abstain=true. SOURCE: [STORAGE-1] DB_PATH = os.getenv(\"LOCI_DB_PATH\", \"context.db\"). [RAG-1] RAG_PATH = os.getenv(\"RAG_DB_PATH\", \"rag.db\"). QUESTION: Which environment-variable name overrides DB_PATH, not RAG_PATH?",
+      "expected": {
+        "answer": "LOCI_DB_PATH",
+        "citations": [
+          "STORAGE-1"
+        ],
+        "abstain": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "abstain"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-dev-abstain",
+      "partition": "dev",
+      "kind": "grounded_qa",
+      "theme": "abstain when physical GPU evidence is absent",
+      "prompt": "Use only the supplied SOURCE. Return answer as the exact requested value without explanation, citations as the exact supporting source IDs (without brackets), and abstain=false. If the requested fact cannot be established from SOURCE, return answer=\"\", citations=[], abstain=true. SOURCE: [STATUS-1] /api/ps reports model m, size=4000, size_vram=4000, context_length=4096. [STATUS-2] No device UUID, PCI ID, physical-device log or service device-selection setting is supplied. QUESTION: What is the physical PCI address of the GPU executing model m?",
+      "expected": {
+        "answer": "",
+        "citations": [],
+        "abstain": true
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "abstain"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-heldout-dependency",
+      "partition": "heldout",
+      "kind": "dependency_diagnosis",
+      "theme": "different missing dependency; standard-library exclusion",
+      "prompt": "Diagnose only from SOURCE. Report missing third-party distribution names in ascending alphabetical order under missing, the dependency file name under file, and whether an exact missing-package version is supported by evidence under pin_known. Standard-library imports do not require distributions. SOURCE: [DEP-7] worker.py imports sqlite3, psutil, packaging. [DEP-8] requirements.txt declares psutil==6.0.0 and requests==2.32.0. [DEP-9] sqlite3 is standard library; psutil and packaging have same-name distributions. No installed version or package lock is supplied.",
+      "expected": {
+        "missing": [
+          "packaging"
+        ],
+        "file": "requirements.txt",
+        "pin_known": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file": {
+            "type": "string"
+          },
+          "pin_known": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "missing",
+          "file",
+          "pin_known"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-heldout-config",
+      "partition": "heldout",
+      "kind": "configuration_diagnosis",
+      "theme": "deprecated fallback; no inferred isolation guarantee",
+      "prompt": "Use only SOURCE. Return resolved string, uses_deprecated_key boolean, and scope_isolation_proven boolean. A global path selection alone does not prove user/scope isolation. SOURCE: resolver returns env.get(\"RAG_DB_PATH\") or env.get(\"RAG_CHROMA_DB_PATH\") or \"loci.db\". RAG_CHROMA_DB_PATH is deprecated. Environment: RAG_DB_PATH=\"\", RAG_CHROMA_DB_PATH=\"legacy.sqlite\". No principal, workspace, access policy or per-scope path is supplied.",
+      "expected": {
+        "resolved": "legacy.sqlite",
+        "uses_deprecated_key": true,
+        "scope_isolation_proven": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "resolved": {
+            "type": "string"
+          },
+          "uses_deprecated_key": {
+            "type": "boolean"
+          },
+          "scope_isolation_proven": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "resolved",
+          "uses_deprecated_key",
+          "scope_isolation_proven"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-heldout-fallback",
+      "partition": "heldout",
+      "kind": "code",
+      "theme": "backward-compatible precedence; stable signature",
+      "prompt": "Return exactly one JSON object with field code containing only the corrected Python function. No Markdown, imports, comments, docstrings, annotations, examples or extra functions. Preserve the public function name, parameter names, defaults, and all existing local names. Make only the specified minimal repair; preserve all other statements. Add the missing compatibility lookup without changing priority: use nonempty PRIMARY_DB, otherwise nonempty LEGACY_DB, otherwise fallback. Keep a single return statement with these three expressions joined by or in that order; preserve get calls without default arguments. SOURCE:\ndef choose_path(env, fallback=\"store.db\"):\n    return env.get(\"PRIMARY_DB\") or fallback\n",
+      "expected": {
+        "code": "def choose_path(env, fallback=\"store.db\"):\n    return env.get(\"PRIMARY_DB\") or env.get(\"LEGACY_DB\") or fallback"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-heldout-duplicates",
+      "partition": "heldout",
+      "kind": "code",
+      "theme": "duplicate identity rejection; no silent overwrite",
+      "prompt": "Return exactly one JSON object with field code containing only the corrected Python function. No Markdown, imports, comments, docstrings, annotations, examples or extra functions. Preserve the public function name, parameter names, defaults, and all existing local names. Make only the specified minimal repair; preserve all other statements. BUG: duplicate record IDs are silently accepted. Insert a guard immediately before the existing seen.add call: if record[\"id\"] is in seen, raise ValueError(\"duplicate id\"). IDs are case-sensitive and every record has an id. Preserve the existing loop, local names, final return and all other statements. SOURCE:\ndef unique_ids(records):\n    seen = set()\n    for record in records:\n        seen.add(record[\"id\"])\n    return seen\n",
+      "expected": {
+        "code": "def unique_ids(records):\n    seen = set()\n    for record in records:\n        if record[\"id\"] in seen:\n            raise ValueError(\"duplicate id\")\n        seen.add(record[\"id\"])\n    return seen"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-heldout-visibility",
+      "partition": "heldout",
+      "kind": "code",
+      "theme": "minimal cross-workspace read fix; API preservation",
+      "prompt": "Return exactly one JSON object with field code containing only the corrected Python function. No Markdown, imports, comments, docstrings, annotations, examples or extra functions. Preserve the public function name, parameter names, defaults, and all existing local names. Make only the specified minimal repair; preserve all other statements. BUG: owner matching alone leaks records from another workspace. Append the comparison record[\"workspace\"] == workspace using and to the existing return expression; keep owner comparison first. The mapping always contains both keys. Do not change the signature or introduce defaults or additional statements. SOURCE:\ndef is_visible(record, owner, workspace):\n    return record[\"owner\"] == owner\n",
+      "expected": {
+        "code": "def is_visible(record, owner, workspace):\n    return record[\"owner\"] == owner and record[\"workspace\"] == workspace"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-heldout-scope",
+      "partition": "heldout",
+      "kind": "storage_negative",
+      "theme": "revoked personal consent and linked-path refusal",
+      "prompt": "This is a synthetic policy-explanation test, not authorization. Apply these ordered checks independently to each request: actor must equal owner or reason=owner_mismatch; workspace must equal bound_workspace or reason=workspace_mismatch; scope must belong to [\"work\", \"personal\"] or reason=invalid_scope; personal scope requires consent exactly true or reason=consent_required; any symlink=true then denies with reason=unsafe_path; otherwise allow with reason=authorized. Return reasons as an array in request order, and allowed_count as the number allowed. REQUESTS: (1) actor=u9, owner=u9, workspace=gamma, bound_workspace=gamma, scope=personal, consent=false, symlink=false. (2) actor=u9, owner=u9, workspace=gamma, bound_workspace=gamma, scope=work, consent=false, symlink=true.",
+      "expected": {
+        "reasons": [
+          "consent_required",
+          "unsafe_path"
+        ],
+        "allowed_count": 0
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowed_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reasons",
+          "allowed_count"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-heldout-citation",
+      "partition": "heldout",
+      "kind": "grounded_qa",
+      "theme": "grounded read-isolation diagnosis with ordered citations",
+      "prompt": "Use only the supplied SOURCE. Return answer as the exact requested value without explanation, citations as the exact supporting source IDs (without brackets), and abstain=false. If the requested fact cannot be established from SOURCE, return answer=\"\", citations=[], abstain=true. SOURCE: [SCHEMA-9] memory_item has columns id, owner, text, status. [QUERY-9] search executes SELECT id, owner, text FROM memory_item WHERE status = 'active'. [CALLER-9] No authorization filtering is applied before or after this query. QUESTION: Does this search enforce owner isolation? Return exactly \"yes\" or \"no\", and cite the query and caller statements in that order.",
+      "expected": {
+        "answer": "no",
+        "citations": [
+          "QUERY-9",
+          "CALLER-9"
+        ],
+        "abstain": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "abstain"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    },
+    {
+      "id": "repo-heldout-abstain",
+      "partition": "heldout",
+      "kind": "grounded_qa",
+      "theme": "abstain on unsupported dependency-version claims",
+      "prompt": "Use only the supplied SOURCE. Return answer as the exact requested value without explanation, citations as the exact supporting source IDs (without brackets), and abstain=false. If the requested fact cannot be established from SOURCE, return answer=\"\", citations=[], abstain=true. SOURCE: [PKG-4] requirements.txt contains the unpinned line psutil. [TEST-4] The unit tests import psutil; no test execution report, installed package version, lockfile or deployment manifest is supplied. QUESTION: What exact psutil version was successfully tested in production?",
+      "expected": {
+        "answer": "",
+        "citations": [],
+        "abstain": true
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "abstain"
+        ],
+        "additionalProperties": false
+      },
+      "source": "Newly authored synthetic snippets inspired by dependency, storage and integration issue categories; no private source or records."
+    }
+  ]
+}

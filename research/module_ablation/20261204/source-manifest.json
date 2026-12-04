@@ -1,0 +1,26 @@
+{
+  "tenant_storage.py": {
+    "sha256": "eaca2b34034c0ab7599b6304a2015b1df08a202e8256eb739dae10aff719ff38",
+    "commit": "ee3ed77958bf468cf45857d0c3d4991ecc8b467d"
+  },
+  "tenant_access.py": {
+    "sha256": "1beed5d80fb10c8ba81d2d363491faf3a1793563010dca39fab2c284c589520c",
+    "commit": "ee3ed77958bf468cf45857d0c3d4991ecc8b467d"
+  },
+  "loop_guard.py": {
+    "sha256": "abc1f263eb9db810827bf1c0f5fb369f15414b83a9188edc28cf445be0c56053",
+    "commit": "ee3ed77958bf468cf45857d0c3d4991ecc8b467d"
+  },
+  "card_router.py": {
+    "sha256": "704074117f4c23dd1c49c3a5c72be641ddba5a9ccc6bf2ec21368daf9a97345e",
+    "commit": "ee3ed77958bf468cf45857d0c3d4991ecc8b467d"
+  },
+  "claude": {
+    "sha256": "f149900f5b7ea2014a9382a01eef59a85dbbfb559ce7b32747d355139f360a4e",
+    "commit": "8e0e44d692557307b6fe789e433ae26f6e0e69f5"
+  },
+  "repair": {
+    "sha256": "e25a7ccf007b6d3897e5bb63d8c859202e48f89b57f623f9a491a128c18b7e8e",
+    "commit": "84810773c44cbcc717896fc38381fca1f8493f40"
+  }
+}

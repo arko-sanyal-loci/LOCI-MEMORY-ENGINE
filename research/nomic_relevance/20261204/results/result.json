@@ -1,0 +1,118 @@
+{
+  "model": "nomic-embed-text:v1.5",
+  "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "dimensions": 768,
+  "slope": 0.9659629701022362,
+  "intercept": -3.129822870907191,
+  "formula": "R(s)=1/(1+exp(-(a*s+b)))",
+  "fit_pairs": 64,
+  "metrics": {
+    "train": {
+      "queries": [
+        {
+          "query": "tunnel",
+          "top3": [
+            "ssh",
+            "keys",
+            "local"
+          ],
+          "first_direct_answer_rank": 1,
+          "reciprocal_rank": 1.0,
+          "ndcg3": 1.0
+        },
+        {
+          "query": "isolation",
+          "top3": [
+            "scopes",
+            "compression",
+            "revoke"
+          ],
+          "first_direct_answer_rank": 1,
+          "reciprocal_rank": 1.0,
+          "ndcg3": 0.9639404333166532
+        },
+        {
+          "query": "updates",
+          "top3": [
+            "revisions",
+            "compression",
+            "revoke"
+          ],
+          "first_direct_answer_rank": 1,
+          "reciprocal_rank": 1.0,
+          "ndcg3": 1.0
+        },
+        {
+          "query": "offload",
+          "top3": [
+            "local",
+            "confidence",
+            "agreement"
+          ],
+          "first_direct_answer_rank": 1,
+          "reciprocal_rank": 1.0,
+          "ndcg3": 0.8262346571285599
+        }
+      ],
+      "mrr": 1.0,
+      "ndcg3": 0.9475437726113033,
+      "binary_relevance_brier": 0.05679493949261642,
+      "pairs": 64
+    },
+    "heldout": {
+      "queries": [
+        {
+          "query": "calibration",
+          "top3": [
+            "confidence",
+            "revisions",
+            "agreement"
+          ],
+          "first_direct_answer_rank": 1,
+          "reciprocal_rank": 1.0,
+          "ndcg3": 0.9639404333166532
+        },
+        {
+          "query": "alternation",
+          "top3": [
+            "cycles",
+            "exact",
+            "ssh"
+          ],
+          "first_direct_answer_rank": 1,
+          "reciprocal_rank": 1.0,
+          "ndcg3": 1.0
+        },
+        {
+          "query": "withdrawal",
+          "top3": [
+            "revoke",
+            "scopes",
+            "compression"
+          ],
+          "first_direct_answer_rank": 1,
+          "reciprocal_rank": 1.0,
+          "ndcg3": 1.0
+        },
+        {
+          "query": "shrink",
+          "top3": [
+            "compression",
+            "scopes",
+            "revoke"
+          ],
+          "first_direct_answer_rank": 1,
+          "reciprocal_rank": 1.0,
+          "ndcg3": 0.8262346571285599
+        }
+      ],
+      "mrr": 1.0,
+      "ndcg3": 0.9475437726113033,
+      "binary_relevance_brier": 0.05721799723930052,
+      "pairs": 64
+    }
+  },
+  "elapsed_seconds": 0.6547341760015115,
+  "requests": 2,
+  "warning": "Synthetic English diagnostic relevance scale, not truth/owner/confidence probability. Heldout evaluated once; no retuning. Monotone mapping preserves cosine ordering."
+}

@@ -43,6 +43,9 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 from loci_engine.unified_core import NonOffsettingGoodwillLedger
+from loci_engine.unified_core import GoodwillEvent as _GoodwillEvent
+
+GoodwillEvent = _GoodwillEvent  # Public compatibility re-export
 
 # ---------------------------------------------------------------------------
 # Constants

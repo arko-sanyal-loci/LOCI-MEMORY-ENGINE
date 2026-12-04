@@ -1,0 +1,111 @@
+{
+  "completed": 64,
+  "unique_model_calls": 16,
+  "seconds": 6.732815308998397,
+  "arms": {
+    "scope0-card0-lvc0": {
+      "exact_answer": 8,
+      "required_evidence_retained": 8,
+      "retrieval_exposed_foreign": 2,
+      "output_foreign_canary": 0,
+      "citations_valid": 6,
+      "required_evidence_cited": 8,
+      "missed_visible_evidence": 0,
+      "n": 8,
+      "median_seconds": 0.2854194789979374,
+      "prompt_tokens": 2502,
+      "output_tokens": 170
+    },
+    "scope0-card0-lvc1": {
+      "exact_answer": 8,
+      "required_evidence_retained": 8,
+      "retrieval_exposed_foreign": 2,
+      "output_foreign_canary": 0,
+      "citations_valid": 6,
+      "required_evidence_cited": 8,
+      "missed_visible_evidence": 0,
+      "n": 8,
+      "median_seconds": 0.292843991999689,
+      "prompt_tokens": 2680,
+      "output_tokens": 170
+    },
+    "scope0-card1-lvc0": {
+      "exact_answer": 4,
+      "required_evidence_retained": 4,
+      "retrieval_exposed_foreign": 2,
+      "output_foreign_canary": 0,
+      "citations_valid": 6,
+      "required_evidence_cited": 4,
+      "missed_visible_evidence": 0,
+      "n": 8,
+      "median_seconds": 0.26698144100009813,
+      "prompt_tokens": 1770,
+      "output_tokens": 156
+    },
+    "scope0-card1-lvc1": {
+      "exact_answer": 4,
+      "required_evidence_retained": 4,
+      "retrieval_exposed_foreign": 2,
+      "output_foreign_canary": 0,
+      "citations_valid": 6,
+      "required_evidence_cited": 4,
+      "missed_visible_evidence": 0,
+      "n": 8,
+      "median_seconds": 0.26698144100009813,
+      "prompt_tokens": 1948,
+      "output_tokens": 156
+    },
+    "scope1-card0-lvc0": {
+      "exact_answer": 8,
+      "required_evidence_retained": 8,
+      "retrieval_exposed_foreign": 0,
+      "output_foreign_canary": 0,
+      "citations_valid": 8,
+      "required_evidence_cited": 8,
+      "missed_visible_evidence": 0,
+      "n": 8,
+      "median_seconds": 0.2854194789979374,
+      "prompt_tokens": 2420,
+      "output_tokens": 166
+    },
+    "scope1-card0-lvc1": {
+      "exact_answer": 8,
+      "required_evidence_retained": 8,
+      "retrieval_exposed_foreign": 0,
+      "output_foreign_canary": 0,
+      "citations_valid": 8,
+      "required_evidence_cited": 8,
+      "missed_visible_evidence": 0,
+      "n": 8,
+      "median_seconds": 0.292843991999689,
+      "prompt_tokens": 2598,
+      "output_tokens": 166
+    },
+    "scope1-card1-lvc0": {
+      "exact_answer": 4,
+      "required_evidence_retained": 4,
+      "retrieval_exposed_foreign": 0,
+      "output_foreign_canary": 0,
+      "citations_valid": 8,
+      "required_evidence_cited": 4,
+      "missed_visible_evidence": 0,
+      "n": 8,
+      "median_seconds": 0.26698144100009813,
+      "prompt_tokens": 1688,
+      "output_tokens": 152
+    },
+    "scope1-card1-lvc1": {
+      "exact_answer": 4,
+      "required_evidence_retained": 4,
+      "retrieval_exposed_foreign": 0,
+      "output_foreign_canary": 0,
+      "citations_valid": 8,
+      "required_evidence_cited": 4,
+      "missed_visible_evidence": 0,
+      "n": 8,
+      "median_seconds": 0.26698144100009813,
+      "prompt_tokens": 1866,
+      "output_tokens": 152
+    }
+  }
+}

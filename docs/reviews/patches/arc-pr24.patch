@@ -1,0 +1,11 @@
+diff --git a/requirements.txt b/requirements.txt
+index 9411236..cd2b307 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -46,3 +46,6 @@ httpx>=0.27.0        # FastAPI test client
+ # ── Dev / optional ────────────────────────────────────────────────────────
+ rich>=13.9.0         # pretty console output in start.sh
+ python-dotenv>=1.0.1 # .env file loading
++
++# Process metrics used by app/control_center.py
++psutil>=5.9,<8

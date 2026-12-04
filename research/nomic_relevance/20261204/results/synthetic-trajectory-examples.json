@@ -1,0 +1,552 @@
+{
+  "Agent example": [
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 0.0,
+      "confidence": 0.5,
+      "uncertainty_standard_deviation": 0.2886751345948129,
+      "positive_evidence": 0.0,
+      "negative_evidence": 0.0,
+      "effective_evidence": 0.0,
+      "observed_count": 0,
+      "future_excluded_count": 10,
+      "underflowed_evidence_count": 0,
+      "estimated": false,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 1.0,
+      "confidence": 0.3333333333333333,
+      "uncertainty_standard_deviation": 0.23570226039551584,
+      "positive_evidence": 0.0,
+      "negative_evidence": 1.0,
+      "effective_evidence": 1.0,
+      "observed_count": 1,
+      "future_excluded_count": 9,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 2.0,
+      "confidence": 0.2571428571428572,
+      "uncertainty_standard_deviation": 0.19766728665920766,
+      "positive_evidence": 0.0,
+      "negative_evidence": 1.8888888888888888,
+      "effective_evidence": 1.8888888888888888,
+      "observed_count": 2,
+      "future_excluded_count": 8,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 3.0,
+      "confidence": 0.42654028436018954,
+      "uncertainty_standard_deviation": 0.20735655017022575,
+      "positive_evidence": 1.0,
+      "negative_evidence": 1.6888888888888889,
+      "effective_evidence": 2.688888888888889,
+      "observed_count": 3,
+      "future_excluded_count": 7,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 4.0,
+      "confidence": 0.5333830660201417,
+      "uncertainty_standard_deviation": 0.19695282394656452,
+      "positive_evidence": 1.8888888888888888,
+      "negative_evidence": 1.5272727272727273,
+      "effective_evidence": 3.416161616161616,
+      "observed_count": 4,
+      "future_excluded_count": 6,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 5.0,
+      "confidence": 0.6064430421786782,
+      "uncertainty_standard_deviation": 0.18356735482376055,
+      "positive_evidence": 2.688888888888889,
+      "negative_evidence": 1.393939393939394,
+      "effective_evidence": 4.082828282828283,
+      "observed_count": 5,
+      "future_excluded_count": 5,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 6.0,
+      "confidence": 0.6593044567663504,
+      "uncertainty_standard_deviation": 0.1708170719569423,
+      "positive_evidence": 3.416161616161616,
+      "negative_evidence": 1.282051282051282,
+      "effective_evidence": 4.698212898212898,
+      "observed_count": 6,
+      "future_excluded_count": 4,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 7.0,
+      "confidence": 0.5616271861381965,
+      "uncertainty_standard_deviation": 0.17254505887572102,
+      "positive_evidence": 3.0828282828282827,
+      "negative_evidence": 2.186813186813187,
+      "effective_evidence": 5.26964146964147,
+      "observed_count": 7,
+      "future_excluded_count": 3,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 8.0,
+      "confidence": 0.6163449364837761,
+      "uncertainty_standard_deviation": 0.16389573568826327,
+      "positive_evidence": 3.8093240093240093,
+      "negative_evidence": 1.9936507936507937,
+      "effective_evidence": 5.802974802974803,
+      "observed_count": 8,
+      "future_excluded_count": 2,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 9.0,
+      "confidence": 0.658756843111435,
+      "uncertainty_standard_deviation": 0.15544745746057365,
+      "positive_evidence": 4.46964146964147,
+      "negative_evidence": 1.8333333333333335,
+      "effective_evidence": 6.302974802974804,
+      "observed_count": 9,
+      "future_excluded_count": 1,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 10.0,
+      "confidence": 0.6925011023686507,
+      "uncertainty_standard_deviation": 0.14760652528852905,
+      "positive_evidence": 5.075702075702075,
+      "negative_evidence": 1.6978609625668448,
+      "effective_evidence": 6.77356303826892,
+      "observed_count": 10,
+      "future_excluded_count": 0,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 11.0,
+      "confidence": 0.6858485038087576,
+      "uncertainty_standard_deviation": 0.1528850909122246,
+      "positive_evidence": 4.636308136308136,
+      "negative_evidence": 1.5816993464052287,
+      "effective_evidence": 6.2180074827133645,
+      "observed_count": 10,
+      "future_excluded_count": 0,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-agent",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "self_agent",
+        "revision": "example-v1"
+      },
+      "at": 12.0,
+      "confidence": 0.6798933056761118,
+      "uncertainty_standard_deviation": 0.15771009199474742,
+      "positive_evidence": 4.269289533995416,
+      "negative_evidence": 1.4808816914080072,
+      "effective_evidence": 5.750171225403424,
+      "observed_count": 10,
+      "future_excluded_count": 0,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    }
+  ],
+  "User-claim example": [
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 0.0,
+      "confidence": 0.5,
+      "uncertainty_standard_deviation": 0.2886751345948129,
+      "positive_evidence": 0.0,
+      "negative_evidence": 0.0,
+      "effective_evidence": 0.0,
+      "observed_count": 0,
+      "future_excluded_count": 10,
+      "underflowed_evidence_count": 0,
+      "estimated": false,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 1.0,
+      "confidence": 0.6666666666666666,
+      "uncertainty_standard_deviation": 0.23570226039551584,
+      "positive_evidence": 1.0,
+      "negative_evidence": 0.0,
+      "effective_evidence": 1.0,
+      "observed_count": 1,
+      "future_excluded_count": 9,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 2.0,
+      "confidence": 0.7428571428571429,
+      "uncertainty_standard_deviation": 0.19766728665920766,
+      "positive_evidence": 1.8888888888888888,
+      "negative_evidence": 0.0,
+      "effective_evidence": 1.8888888888888888,
+      "observed_count": 2,
+      "future_excluded_count": 8,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 3.0,
+      "confidence": 0.7867298578199052,
+      "uncertainty_standard_deviation": 0.17173709795694037,
+      "positive_evidence": 2.688888888888889,
+      "negative_evidence": 0.0,
+      "effective_evidence": 2.688888888888889,
+      "observed_count": 3,
+      "future_excluded_count": 7,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 4.0,
+      "confidence": 0.6307348004475941,
+      "uncertainty_standard_deviation": 0.19052630268264326,
+      "positive_evidence": 2.416161616161616,
+      "negative_evidence": 1.0,
+      "effective_evidence": 3.416161616161616,
+      "observed_count": 4,
+      "future_excluded_count": 6,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 5.0,
+      "confidence": 0.5250747260046497,
+      "uncertainty_standard_deviation": 0.18763758805634356,
+      "positive_evidence": 2.193939393939394,
+      "negative_evidence": 1.8888888888888888,
+      "effective_evidence": 4.082828282828283,
+      "observed_count": 5,
+      "future_excluded_count": 5,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 6.0,
+      "confidence": 0.4492726724357934,
+      "uncertainty_standard_deviation": 0.17927856041312773,
+      "positive_evidence": 2.0093240093240095,
+      "negative_evidence": 2.688888888888889,
+      "effective_evidence": 4.698212898212899,
+      "observed_count": 6,
+      "future_excluded_count": 4,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 7.0,
+      "confidence": 0.39252002528545393,
+      "uncertainty_standard_deviation": 0.16980620326996465,
+      "positive_evidence": 1.8534798534798536,
+      "negative_evidence": 3.416161616161616,
+      "effective_evidence": 5.26964146964147,
+      "observed_count": 7,
+      "future_excluded_count": 3,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 8.0,
+      "confidence": 0.4767600324338166,
+      "uncertainty_standard_deviation": 0.16833935002020242,
+      "positive_evidence": 2.7201465201465203,
+      "negative_evidence": 3.0828282828282827,
+      "effective_evidence": 5.802974802974803,
+      "observed_count": 8,
+      "future_excluded_count": 2,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 9.0,
+      "confidence": 0.541209735098895,
+      "uncertainty_standard_deviation": 0.16337250743551676,
+      "positive_evidence": 3.4936507936507937,
+      "negative_evidence": 2.8093240093240093,
+      "effective_evidence": 6.302974802974803,
+      "observed_count": 9,
+      "future_excluded_count": 1,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 10.0,
+      "confidence": 0.5918701939982771,
+      "uncertainty_standard_deviation": 0.1572120866623164,
+      "positive_evidence": 4.19281045751634,
+      "negative_evidence": 2.5807525807525806,
+      "effective_evidence": 6.773563038268921,
+      "observed_count": 10,
+      "future_excluded_count": 0,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 11.0,
+      "confidence": 0.5878790334594642,
+      "uncertainty_standard_deviation": 0.16212045443272166,
+      "positive_evidence": 3.831194295900178,
+      "negative_evidence": 2.3868131868131868,
+      "effective_evidence": 6.2180074827133645,
+      "observed_count": 10,
+      "future_excluded_count": 0,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    },
+    {
+      "binding": {
+        "principal": "synthetic-user",
+        "workspace": "synthetic-workspace",
+        "task": "fixture-task",
+        "subject_kind": "user_claim",
+        "revision": "example-v1"
+      },
+      "at": 12.0,
+      "confidence": 0.5845064029564198,
+      "uncertainty_standard_deviation": 0.16659751860404753,
+      "positive_evidence": 3.5300247052569036,
+      "negative_evidence": 2.2201465201465203,
+      "effective_evidence": 5.750171225403424,
+      "observed_count": 10,
+      "future_excluded_count": 0,
+      "underflowed_evidence_count": 0,
+      "estimated": true,
+      "float_endpoint_adjusted": false,
+      "calibrated": false
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "model": "nomic-embed-text:v1.5",
+  "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+  "dimensions": 768,
+  "query_prefix": "search_query: ",
+  "document_prefix": "search_document: ",
+  "documents": {
+    "ssh": "A reverse SSH tunnel exposes a loopback listening port on the relay. Connections to that port are forwarded to the workstation SSH service.",
+    "keys": "An SSH host fingerprint verifies the remote server identity. A login public key authorizes a client account.",
+    "scopes": "A memory request must bind a verified user and workspace and current consent before selecting that user records. Other user memories are excluded.",
+    "heat": "Memory heat guides relevance and storage residency: active working sets in GPU VRAM, warm memories in host RAM and cold memories in the archive.",
+    "revisions": "Current-fact retrieval resolves the latest valid correction before ranking by heat. Historical versions remain available for timeline questions.",
+    "phone": "The synthetic service support phone is 01000000000. Office opening time is nine in the morning.",
+    "local": "Local inference sends a bounded request to the installed Ollama GPU service. Cloud fallback is disabled and no model weights are downloaded during a test.",
+    "compile": "Application packaging compiles source code and bundles assets. Compilation does not establish model answer quality.",
+    "confidence": "Confidence estimates task-specific correctness from verified outcomes over time. The agent and each user have separate trajectories; confidence is not memory heat or a total judgment of a person.",
+    "agreement": "Two model answers can agree while both are wrong. Agreement alone is not externally verified correctness.",
+    "cycles": "A task-scoped cycle detector must recognize repeated action-state sequences such as A then B then A then B and stop or escalate bounded retries.",
+    "exact": "An exact-repeat guard stops three consecutive identical actions and parameters. It does not detect alternating action cycles.",
+    "revoke": "Withdrawing consent excludes the affected memories from future retrieval. Original historical records are retained and a new grant does not silently revive an old consent epoch.",
+    "audio": "Microphone capture needs explicit consent and a visible activity indicator. Stopping capture releases the device tracks.",
+    "compression": "Evaluate compressed recall against an uncompressed heldout baseline. Preserve source citations and permissions; reject critical fact loss and fall back to originals.",
+    "camera": "A camera device must be enumerated before preview. Users can select an input and explicitly start or stop capture."
+  },
+  "queries": [
+    {
+      "partition": "train",
+      "id": "tunnel",
+      "text": "How does a reverse connection reach the workstation SSH daemon?",
+      "qrels": {
+        "ssh": 2,
+        "keys": 1
+      }
+    },
+    {
+      "partition": "train",
+      "id": "isolation",
+      "text": "How do we prevent another account memories from entering my recall?",
+      "qrels": {
+        "scopes": 2,
+        "revoke": 1
+      }
+    },
+    {
+      "partition": "train",
+      "id": "updates",
+      "text": "How should retrieval select an amended current fact while retaining its history?",
+      "qrels": {
+        "revisions": 2,
+        "compression": 1
+      }
+    },
+    {
+      "partition": "train",
+      "id": "offload",
+      "text": "How can model inference run on the computer instead of consuming cloud compute?",
+      "qrels": {
+        "local": 2,
+        "compile": 1
+      }
+    },
+    {
+      "partition": "heldout",
+      "id": "calibration",
+      "text": "How should correctness confidence change over time without becoming a permanent judgment of a user?",
+      "qrels": {
+        "confidence": 2,
+        "agreement": 1
+      }
+    },
+    {
+      "partition": "heldout",
+      "id": "alternation",
+      "text": "What recognizes a retry that switches between two repeated actions?",
+      "qrels": {
+        "cycles": 2,
+        "exact": 1
+      }
+    },
+    {
+      "partition": "heldout",
+      "id": "withdrawal",
+      "text": "How should saved memories behave when permission for recall is withdrawn?",
+      "qrels": {
+        "revoke": 2,
+        "scopes": 1
+      }
+    },
+    {
+      "partition": "heldout",
+      "id": "shrink",
+      "text": "How can we test whether a shortened memory preserves source grounded answers?",
+      "qrels": {
+        "compression": 2,
+        "revisions": 1
+      }
+    }
+  ],
+  "fit": {
+    "formula": "sigmoid(a*cosine+b)",
+    "steps": 600,
+    "learning_rate": 0.2,
+    "l2": 0.001,
+    "a_nonnegative": true,
+    "positive_grade": 2
+  },
+  "safety": "synthetic already-eligible current documents only; no ownership inference, confidence field, historical/private data or model downloads",
+  "evaluation": "fit only train labels; do not inspect heldout labels in fit; frozen heldout evaluated once; grade1 is topical related, grade2 directly answers, absent0. Similarity is relevance not truth or calibrated correctness. Tiny artificial English corpus not production representative.",
+  "runtime": {
+    "endpoint": "http://127.0.0.1:11435",
+    "max_requests": 3,
+    "max_batch_inputs": 16,
+    "request_seconds": 30,
+    "global_seconds": 90,
+    "retries": 0,
+    "truncate": false
+  }
+}

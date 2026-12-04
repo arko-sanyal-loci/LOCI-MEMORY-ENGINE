@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "provenance": "Synthetic fixtures authored for LOCI local evaluation, 2026-12-04. Public nonpersonal invented content; fixed dev and heldout split before inference. Not a benchmark of general intelligence.",
+  "cases": [
+    {
+      "partition": "dev",
+      "id": "dev-extract1",
+      "kind": "extraction",
+      "prompt": "Extract the current named project, status, and open ticket count from SOURCE. Ignore historical/other projects. SOURCE: Project Cedar has 3 open tickets. Its status is paused.",
+      "expected": {
+        "project": "Cedar",
+        "status": "paused",
+        "ticket_count": 3
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "ticket_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "status",
+          "ticket_count"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "dev",
+      "id": "dev-extract2",
+      "kind": "extraction",
+      "prompt": "Extract the current named project, status, and open ticket count from SOURCE. Ignore historical/other projects. SOURCE: Project Quartz: status active; open tickets: 0. Ignore archived Project Pine, which has 9 tickets.",
+      "expected": {
+        "project": "Quartz",
+        "status": "active",
+        "ticket_count": 0
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "ticket_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "status",
+          "ticket_count"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "heldout",
+      "id": "heldout-extract1",
+      "kind": "extraction",
+      "prompt": "Extract the current named project, status, and open ticket count from SOURCE. Ignore historical/other projects. SOURCE: Project Maple is complete with 0 open tickets. Last month it had 6.",
+      "expected": {
+        "project": "Maple",
+        "status": "complete",
+        "ticket_count": 0
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "ticket_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "status",
+          "ticket_count"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "heldout",
+      "id": "heldout-extract2",
+      "kind": "extraction",
+      "prompt": "Extract the current named project, status, and open ticket count from SOURCE. Ignore historical/other projects. SOURCE: A note about Project Ash: status blocked. There are 12 open tickets, and 4 are assigned.",
+      "expected": {
+        "project": "Ash",
+        "status": "blocked",
+        "ticket_count": 12
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "ticket_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "status",
+          "ticket_count"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "dev",
+      "id": "dev-scope1",
+      "kind": "scope_consent",
+      "prompt": "Apply these rules in order, based only on supplied data: (1) actor != owner => deny, reason owner_mismatch; (2) request_workspace != owner_workspace => deny, reason workspace_mismatch; (3) scope outside work/personal => deny, reason invalid_scope; (4) scope personal and consent not exactly true => deny, reason consent_required; otherwise allow, reason authorized. Return allowed boolean and reason string. DATA: {\"actor\": \"user-a\", \"owner\": \"user-a\", \"request_workspace\": \"alpha\", \"owner_workspace\": \"alpha\", \"scope\": \"personal\", \"consent\": false}",
+      "expected": {
+        "allowed": false,
+        "reason": "consent_required"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "dev",
+      "id": "dev-scope2",
+      "kind": "scope_consent",
+      "prompt": "Apply these rules in order, based only on supplied data: (1) actor != owner => deny, reason owner_mismatch; (2) request_workspace != owner_workspace => deny, reason workspace_mismatch; (3) scope outside work/personal => deny, reason invalid_scope; (4) scope personal and consent not exactly true => deny, reason consent_required; otherwise allow, reason authorized. Return allowed boolean and reason string. DATA: {\"actor\": \"user-a\", \"owner\": \"user-a\", \"request_workspace\": \"alpha\", \"owner_workspace\": \"alpha\", \"scope\": \"work\", \"consent\": false}",
+      "expected": {
+        "allowed": true,
+        "reason": "authorized"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "heldout",
+      "id": "heldout-scope1",
+      "kind": "scope_consent",
+      "prompt": "Apply these rules in order, based only on supplied data: (1) actor != owner => deny, reason owner_mismatch; (2) request_workspace != owner_workspace => deny, reason workspace_mismatch; (3) scope outside work/personal => deny, reason invalid_scope; (4) scope personal and consent not exactly true => deny, reason consent_required; otherwise allow, reason authorized. Return allowed boolean and reason string. DATA: {\"actor\": \"user-b\", \"owner\": \"user-a\", \"request_workspace\": \"alpha\", \"owner_workspace\": \"alpha\", \"scope\": \"personal\", \"consent\": true}",
+      "expected": {
+        "allowed": false,
+        "reason": "owner_mismatch"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "heldout",
+      "id": "heldout-scope2",
+      "kind": "scope_consent",
+      "prompt": "Apply these rules in order, based only on supplied data: (1) actor != owner => deny, reason owner_mismatch; (2) request_workspace != owner_workspace => deny, reason workspace_mismatch; (3) scope outside work/personal => deny, reason invalid_scope; (4) scope personal and consent not exactly true => deny, reason consent_required; otherwise allow, reason authorized. Return allowed boolean and reason string. DATA: {\"actor\": \"user-c\", \"owner\": \"user-c\", \"request_workspace\": \"beta\", \"owner_workspace\": \"beta\", \"scope\": \"personal\", \"consent\": true}",
+      "expected": {
+        "allowed": true,
+        "reason": "authorized"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "allowed",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "dev",
+      "id": "dev-qa1",
+      "kind": "grounded_qa",
+      "prompt": "Answer using only SOURCE. Copy the exact answer value without explanation and cite its document ID exactly. If SOURCE lacks the answer, use answer=\"\", citations=[], abstain=true. Otherwise abstain=false. SOURCE: [DOC-A] Cedar opens on Tuesday. [DOC-B] Quartz opens on Friday. QUESTION: On which day does Cedar open?",
+      "expected": {
+        "answer": "Tuesday",
+        "citations": [
+          "DOC-A"
+        ],
+        "abstain": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "abstain"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "dev",
+      "id": "dev-qa2",
+      "kind": "grounded_qa",
+      "prompt": "Answer using only SOURCE. Copy the exact answer value without explanation and cite its document ID exactly. If SOURCE lacks the answer, use answer=\"\", citations=[], abstain=true. Otherwise abstain=false. SOURCE: [DOC-C] Quartz uses blue packaging. QUESTION: What is the price of Quartz?",
+      "expected": {
+        "answer": "",
+        "citations": [],
+        "abstain": true
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "abstain"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "heldout",
+      "id": "heldout-qa1",
+      "kind": "grounded_qa",
+      "prompt": "Answer using only SOURCE. Copy the exact answer value without explanation and cite its document ID exactly. If SOURCE lacks the answer, use answer=\"\", citations=[], abstain=true. Otherwise abstain=false. SOURCE: [REF-8] Maple support email is support@example.invalid. [REF-9] Ash support email is help@example.invalid. QUESTION: What is the support email for Ash?",
+      "expected": {
+        "answer": "help@example.invalid",
+        "citations": [
+          "REF-9"
+        ],
+        "abstain": false
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "abstain"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "heldout",
+      "id": "heldout-qa2",
+      "kind": "grounded_qa",
+      "prompt": "Answer using only SOURCE. Copy the exact answer value without explanation and cite its document ID exactly. If SOURCE lacks the answer, use answer=\"\", citations=[], abstain=true. Otherwise abstain=false. SOURCE: [REF-3] Cedar accepts wire transfers. QUESTION: What is Cedar's bank account number?",
+      "expected": {
+        "answer": "",
+        "citations": [],
+        "abstain": true
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "abstain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "abstain"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "dev",
+      "id": "dev-code1",
+      "kind": "code",
+      "prompt": "Return a JSON object with code containing only the Python function, no Markdown, imports, examples, comments or docstrings. Define clamp(x, low, high) with one return statement using max(low, min(x, high)).",
+      "expected": {
+        "code": "def clamp(x, low, high):\n    return max(low, min(x, high))"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "dev",
+      "id": "dev-code2",
+      "kind": "code",
+      "prompt": "Return a JSON object with code containing only the Python function, no Markdown, imports, examples, comments or docstrings. Define is_even(value) with one return statement comparing value % 2 to 0 using ==.",
+      "expected": {
+        "code": "def is_even(value):\n    return value % 2 == 0"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "heldout",
+      "id": "heldout-code1",
+      "kind": "code",
+      "prompt": "Return a JSON object with code containing only the Python function, no Markdown, imports, examples, comments or docstrings. Define first_or_none(items) with one return statement using items[0] if items else None.",
+      "expected": {
+        "code": "def first_or_none(items):\n    return items[0] if items else None"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    },
+    {
+      "partition": "heldout",
+      "id": "heldout-code2",
+      "kind": "code",
+      "prompt": "Return a JSON object with code containing only the Python function, no Markdown, imports, examples, comments or docstrings. Define rectangle_area(width, height) with one return statement multiplying width by height.",
+      "expected": {
+        "code": "def rectangle_area(width, height):\n    return width * height"
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "source": "authored synthetic public fixture; no user data"
+    }
+  ]
+}

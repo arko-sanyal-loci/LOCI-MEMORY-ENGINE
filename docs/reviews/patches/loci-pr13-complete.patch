@@ -1,0 +1,19 @@
+diff --git a/manifest.sha256 b/manifest.sha256
+index 2a057ca..d7e1d13 100644
+--- a/manifest.sha256
++++ b/manifest.sha256
+@@ -1 +1 @@
+-de294d7f2c8014939e06e18eb4ddc806f0fc2b5f5358dce45caf59fefb9af50b
++ab31e6420f6f469ce780342013ebf03083a90d305a8120b22914ee12e8f74481
+diff --git a/tests/test_ethos_symprev.py b/tests/test_ethos_symprev.py
+index 4c2def4..ce53675 100644
+--- a/tests/test_ethos_symprev.py
++++ b/tests/test_ethos_symprev.py
+@@ -1,6 +1,6 @@
+ import pytest
+ 
+-from ethos_symprev import (
++from loci_engine.ethos_symprev import (
+     EventKind,
+     Impact,
+     derive,

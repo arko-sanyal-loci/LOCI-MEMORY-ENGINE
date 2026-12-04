@@ -1,0 +1,14 @@
+{
+  "protocol-v1-before-execution.json": "e99a8299939fe89ec128d12e58c9b1e2f7fc998190731be6e3050af2e5cc2974",
+  "study.py": "7531b2d9860a62bb204e490f099a83ce598c948ce03272504818bf232e2f917e",
+  "source-manifest.json": "5674842dc4ba21b85d4905bf23fb87e47d614a6d96c809c943937d9ba6d4c0d2",
+  "test_study.py": "ce067bbf4076224c0320054e81175de9291e9b12829a47010614e8c77ea8bb70",
+  "protocol.json": "e13b307c9e362fd18cc038bce79a6da777a1571e0c3968d95110f64a7201a7b6",
+  "MODULE-AUDIT.md": "7b83237d8e518cca94f170c2c9d41ad0d331553bfa72ad07b059b13a12a3f68a",
+  "sources/claude.py": "f149900f5b7ea2014a9382a01eef59a85dbbfb559ce7b32747d355139f360a4e",
+  "sources/repair.py": "e25a7ccf007b6d3897e5bb63d8c859202e48f89b57f623f9a491a128c18b7e8e",
+  "sources/loci/tenant_storage.py": "eaca2b34034c0ab7599b6304a2015b1df08a202e8256eb739dae10aff719ff38",
+  "sources/loci/tenant_access.py": "1beed5d80fb10c8ba81d2d363491faf3a1793563010dca39fab2c284c589520c",
+  "sources/loci/loop_guard.py": "abc1f263eb9db810827bf1c0f5fb369f15414b83a9188edc28cf445be0c56053",
+  "sources/loci/card_router.py": "704074117f4c23dd1c49c3a5c72be641ddba5a9ccc6bf2ec21368daf9a97345e"
+}

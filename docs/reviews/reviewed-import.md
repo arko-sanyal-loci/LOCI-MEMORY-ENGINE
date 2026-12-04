@@ -1,0 +1,15 @@
+# Reviewed-claim import staging
+
+No live ingestion or new database is introduced. Pure `plan(packet)` validates a bounded explicitly reviewed packet and derives record IDs from source SHA256 + JSON pointer. It reads no raw files and creates no storage. `apply` uses existing TenantAccess and requires separate current import, history and put grants plus an injected trusted authorizer's exact packet-hash permit. The permit binds verified principal/workspace/scope, reviewer and consent references, expiry and revocation. Caller owner text is compared to authenticated identity, never treated as authority. Boolean approval from clients is not a permit.
+
+The trusted review service must reject excluded/private-other-owner sources and unresolved provenance before issuing a permit. Packet status accepts only approved, scope only work/personal; neither string proves review. No reviewer service, secret scanner, source-content verification, consent UI, OAuth or automatic ownership inference is implemented. No arbitrary source paths are accepted/read. Permission to use put alone does not authorize import.
+
+Each history and write call re-verifies normal grants and pins the expected identity. Import permission is rechecked before each record and before each write. Existing storage is reused; dry planning has no storage side effects, while authorized apply/history can initialize a new opt-in store under existing TenantStore semantics. Deployment must choose/migrate its canonical store separately before live use.
+
+Exact same canonical payload replay skips a new revision. Text/provenance correction at an unchanged source anchor requires the current explicit expected_parent; atomic TenantStore compare-and-append protects against stale writers. A changed source hash is a new provenance anchor/record, not an implicit correction of the prior source. Event time may be unknown/null; observed time must be timezone-aware and is never substituted as the original event time.
+
+Batch operations are not atomic: interruption exposes completed record IDs, preserves earlier revisions and supports exact-packet resume without duplicate revisions. Metadata changes (including review references or observed time) are corrections, not exact replays. Revocation blocks future admissions; external policy races/in-flight operations cannot be retrospectively cancelled. Hashes prove correspondence to supplied text, not external truth or signatures. Same-UID/root limitations remain.
+
+Synthetic tests cover dry-plan/no filesystem creation, pending/duplicate rejection, exact replay, changed-source identity, correction parent conflict/history preservation, owner/expired/revoked permission rejection, missing distinct import grant, and partial-failure resume. No old model fixture, private packet, live store or inference was used.
+
+Validation recorded 2026-12-04T09:46:15.493606+00:00: independent full pytest370 passed,8 skipped,8 subtests. Scoped agent suite37 passed including manifest. Parentef8e7b00af6dda5d75aa054a624a8071208d2704; PR21. Skips require unavailable Cloud Ollama. No private records/live ingestion or model calls.

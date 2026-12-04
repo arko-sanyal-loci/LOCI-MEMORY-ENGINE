@@ -330,9 +330,338 @@ def evaluate_mrr(
     }
 
 
+# ---------------------------------------------------------------------------
+# Opt-in, task-bound verified-outcome trajectory (not source agreement)
+# ---------------------------------------------------------------------------
+
+
+def _outcome_number(value: float, name: str, *, positive: bool = False) -> float:
+    if type(value) not in (int, float):
+        raise ValueError(f"{name} must be a finite number")
+    try:
+        number = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError(f"{name} must be a finite number") from exc
+    if not math.isfinite(number) or (positive and number <= 0):
+        raise ValueError(f"{name} must be {'positive and ' if positive else ''}finite")
+    return number
+
+
+def _outcome_label(value: str, name: str) -> None:
+    if (type(value) is not str or not value.strip() or len(value) > 512
+            or any(ord(c) < 32 for c in value)):
+        raise ValueError(f"{name} must be an explicit bounded reference")
+
+
+@dataclass(frozen=True)
+class OutcomeBinding:
+    """Exact caller-owned group; labels confer no identity or permission.
+
+    ``self_agent`` evaluates an agent's task outputs; ``user_claim`` evaluates
+    one user's task-specific claim. Neither describes a whole person's worth.
+    A revision starts a separate group; no automatic pooling across revisions.
+    """
+
+    principal: str
+    workspace: str
+    task: str
+    subject_kind: str
+    revision: str
+
+    def __post_init__(self) -> None:
+        for name in ("principal", "workspace", "task", "revision"):
+            _outcome_label(getattr(self, name), name)
+        if self.subject_kind not in ("self_agent", "user_claim"):
+            raise ValueError("subject_kind must be self_agent or user_claim")
+
+
+@dataclass(frozen=True)
+class VerifiedOutcome:
+    """Externally checked correct/incorrect outcome, supplied by a trusted caller.
+
+    The explicit flag/reference are required metadata, not cryptographic proof
+    that a check occurred. Source agreement or a model's assertion is not an
+    outcome verifier. Relevance and weight must not be derived from memory heat.
+    """
+
+    observation_id: str
+    binding: OutcomeBinding
+    observed_at: float
+    correct: bool
+    verified: bool
+    verification_ref: str
+    relevance: float = 1.0
+    weight: float = 1.0
+
+    def __post_init__(self) -> None:
+        _outcome_label(self.observation_id, "observation_id")
+        _outcome_label(self.verification_ref, "verification_ref")
+        if type(self.binding) is not OutcomeBinding:
+            raise ValueError("exact outcome binding required")
+        if type(self.correct) is not bool or self.verified is not True:
+            raise ValueError("explicit externally verified boolean outcome required")
+        _outcome_number(self.observed_at, "observed_at")
+        relevance = _outcome_number(self.relevance, "relevance")
+        weight = _outcome_number(self.weight, "weight")
+        if not 0 <= relevance <= 1 or weight < 0:
+            raise ValueError("relevance must be within [0,1] and weight nonnegative")
+
+
+@dataclass(frozen=True)
+class OutcomeTrajectoryPoint:
+    binding: OutcomeBinding
+    at: float
+    confidence: float
+    uncertainty_standard_deviation: float
+    positive_evidence: float
+    negative_evidence: float
+    effective_evidence: float
+    observed_count: int
+    future_excluded_count: int
+    underflowed_evidence_count: int
+    estimated: bool
+    float_endpoint_adjusted: bool
+    calibrated: bool = False
+
+
+def _outcome_sum(values: Sequence[float]) -> float:
+    try:
+        total = math.fsum(values)
+    except OverflowError as exc:
+        raise ValueError("aggregate outcome evidence exceeds finite range") from exc
+    if not math.isfinite(total):
+        raise ValueError("aggregate outcome evidence exceeds finite range")
+    return total
+
+
+def outcome_trajectory(
+    binding: OutcomeBinding,
+    observations: Sequence[VerifiedOutcome],
+    *,
+    times: Sequence[float],
+    tau: float,
+    prior_positive: float = 1.0,
+    prior_negative: float = 1.0,
+) -> tuple[OutcomeTrajectoryPoint, ...]:
+    """Pure hyperbolically decayed Beta-model trajectory; opt-in, uncalibrated.
+
+    For each time t, reuse heat.evidence_accumulation for externally verified
+    correct and incorrect evidence separately. C=(prior_positive+E_positive)/
+    (prior_positive+prior_negative+E_positive+E_negative). Positive priors keep
+    C mathematically inside (0,1); a nextafter adjustment preserves that property
+    when extreme finite floating-point ratios round to an endpoint. The point
+    reports this representational adjustment. It is not a policy confidence cap.
+
+    Times/tau use the same caller-selected units. Future outcomes are excluded
+    at each chart time. Duplicate IDs or any mixed binding are rejected, even
+    for future rows. Unknown/no effective outcomes stays at the prior (default
+    0.5) with estimated=False. Uncertainty is a Beta-model standard deviation,
+    not a calibrated error rate or certified interval: independence, evidence
+    weights and decay need held-out validation. Evidence-sum/elapsed-time
+    overflow is rejected explicitly rather than silently clipped.
+
+    This function does not read a database, infer identity, check consent or
+    revocation, grant access, choose a memory tier or enable a faster workflow.
+    Trusted callers must check current authorization before admitting evidence
+    or returning a point. Keep this distinct from ConfidenceTracker's existing
+    source-agreement EMA, and from LVC's zero-valued invalidity marker.
+    """
+    from loci_engine.heat import evidence_accumulation
+
+    if type(binding) is not OutcomeBinding:
+        raise ValueError("exact outcome binding required")
+    tau = _outcome_number(tau, "tau", positive=True)
+    prior_positive = _outcome_number(prior_positive, "prior_positive", positive=True)
+    prior_negative = _outcome_number(prior_negative, "prior_negative", positive=True)
+    rows = tuple(observations)
+    seen = set()
+    for row in rows:
+        if type(row) is not VerifiedOutcome or row.binding != binding:
+            raise ValueError("all outcomes must have the exact requested binding")
+        if row.observation_id in seen:
+            raise ValueError("duplicate observation_id")
+        seen.add(row.observation_id)
+    chart_times = tuple(_outcome_number(t, "chart time") for t in times)
+    if any(b <= a for a, b in zip(chart_times, chart_times[1:])):
+        raise ValueError("chart times must be strictly increasing")
+    points = []
+    for at in chart_times:
+        positive, negative = [], []
+        count = underflowed = 0
+        for row in rows:
+            if row.observed_at > at:
+                continue
+            count += 1
+            elapsed = at - row.observed_at
+            if not math.isfinite(elapsed) or not math.isfinite(elapsed / tau):
+                raise ValueError("outcome elapsed time or decay ratio exceeds finite range")
+            contribution = evidence_accumulation(
+                [(row.observed_at, row.relevance, row.weight)], now=at, tau=tau)
+            if not math.isfinite(contribution) or contribution < 0:
+                raise ValueError("invalid decayed outcome evidence")
+            if contribution == 0 and row.relevance > 0 and row.weight > 0:
+                underflowed += 1
+            (positive if row.correct else negative).append(contribution)
+        pos, neg = _outcome_sum(positive), _outcome_sum(negative)
+        effective = _outcome_sum((pos, neg))
+        # Scaling avoids overflow of the positive Beta pseudocount sums.
+        scale = max(prior_positive, prior_negative, pos, neg)
+        alpha = prior_positive / scale + pos / scale
+        beta = prior_negative / scale + neg / scale
+        probability = alpha / (alpha + beta)
+        complement = beta / (alpha + beta)
+        adjusted = probability <= 0 or probability >= 1
+        confidence = max(math.nextafter(0.0, 1.0),
+                         min(math.nextafter(1.0, 0.0), probability))
+        # 1/(total+1), evaluated without forming an overflowing total.
+        if scale >= 1:
+            inverse_total_plus_one = (1.0 / scale) / (alpha + beta + 1.0 / scale)
+        else:
+            inverse_total_plus_one = 1.0 / (1.0 + scale * (alpha + beta))
+        uncertainty = (math.sqrt(probability) * math.sqrt(complement)
+                       * math.sqrt(inverse_total_plus_one))
+        points.append(OutcomeTrajectoryPoint(
+            binding, at, confidence, uncertainty, pos, neg, effective, count,
+            len(rows) - count, underflowed, effective > 0, adjusted))
+    return tuple(points)
+
+
+@dataclass(frozen=True)
+class OutcomeForecastPoint:
+    """Model uncertainty, not an empirically calibrated prediction interval."""
+
+    binding: OutcomeBinding
+    origin: float
+    horizon: float
+    at: float
+    forecast_mean: float
+    model_standard_deviation: float
+    outcome_standard_deviation: float
+    envelope_lower: float
+    envelope_upper: float
+    envelope_sd_multiplier: float
+    retained_history_weight: float
+    horizon_evidence_support: Optional[float]
+    leave_one_out_influence: float
+    observed_count: int
+    excluded_future_count: int
+    estimated: bool
+    float_support_adjusted: bool
+    origin_float_endpoint_adjusted: bool
+    origin_underflowed_evidence_count: int
+    leave_one_out_float_endpoint_adjusted: bool
+    leave_one_out_underflow_detected: bool
+    calibrated: bool = False
+
+
+def outcome_forecast(
+    binding: OutcomeBinding,
+    observations: Sequence[VerifiedOutcome],
+    *,
+    origin: float,
+    horizons: Sequence[float],
+    evidence_tau: float,
+    forecast_tau: float,
+    prior_positive: float = 1.0,
+    prior_negative: float = 1.0,
+    envelope_sd_multiplier: float = 2.0,
+) -> tuple[OutcomeForecastPoint, ...]:
+    """Freeze the origin; widen uncertainty and discount future evidence support.
+
+    This is an opt-in, uncalibrated uncertainty model, not a learned behavioral
+    trend or an authorization/workflow gate. Future outcomes never enter the
+    origin posterior or its sensitivity check. Unknown support stays None.
+
+    Let mu0,vB be the origin Beta-model mean/variance and e the maximum change
+    in mu0 when one included observation is omitted. No row is removed from
+    the actual origin posterior. The convention e-as-contamination-weight is
+    a disclosed sensitivity heuristic, not an estimated real outlier rate.
+    A mean-preserving mixture of the Beta posterior with Bernoulli(mu0) gives
+    v0=(1-e)*vB+e*mu0*(1-mu0). At horizon h use w=tau/(tau+h) and mix that
+    distribution with Bernoulli(0.5), representing an unknown future regime:
+      mu_h=w*mu0+(1-w)*0.5
+      V_h=w*v0+(1-w)*0.25+w*(1-w)*(mu0-0.5)**2.
+    V_h is nondecreasing because v0<=mu0*(1-mu0). The separate support index
+    is w*E/(prior_positive+prior_negative+E)*(1-e), nonincreasing with h.
+    Floating-point saturation can give equal adjacent values; adjustment is
+    disclosed, not represented as extra precision. Unrepresentable retention
+    underflow or time overflow rejects rather than asserting a zero belief.
+
+    The displayed +/-k model-SD envelope has NO nominal coverage guarantee.
+    Future Bernoulli outcome variance is reported separately from uncertainty
+    about its latent correctness rate. Forecast timescale, sensitivity heuristic,
+    independence/weighting and interval coverage need rolling-origin backtests.
+    There is no inference about a whole person, consciousness or a moral label.
+    """
+    origin = _outcome_number(origin, "origin")
+    evidence_tau = _outcome_number(evidence_tau, "evidence_tau", positive=True)
+    forecast_tau = _outcome_number(forecast_tau, "forecast_tau", positive=True)
+    multiplier = _outcome_number(envelope_sd_multiplier, "envelope multiplier", positive=True)
+    rows = tuple(observations)
+    if len(rows) > 512:
+        raise ValueError("forecast sensitivity requires a bounded reviewed window of at most512 outcomes")
+    steps = tuple(_outcome_number(h, "forecast horizon") for h in horizons)
+    if any(h < 0 for h in steps) or any(b <= a for a,b in zip(steps,steps[1:])):
+        raise ValueError("nonnegative strictly increasing horizons required")
+    # Validate every binding/receipt/duplicate even if it belongs to the future.
+    base = outcome_trajectory(binding, rows, times=[origin], tau=evidence_tau,
+                              prior_positive=prior_positive, prior_negative=prior_negative)[0]
+    known = tuple(r for r in rows if r.observed_at <= origin)
+    mu0 = base.confidence
+    influence = 0.0
+    loo_adjusted = loo_underflow = False
+    for i in range(len(known)):
+        omitted = outcome_trajectory(binding, known[:i]+known[i+1:], times=[origin],
+                                     tau=evidence_tau, prior_positive=prior_positive,
+                                     prior_negative=prior_negative)[0]
+        influence = max(influence, abs(mu0-omitted.confidence))
+        loo_adjusted = loo_adjusted or omitted.float_endpoint_adjusted
+        loo_underflow = loo_underflow or omitted.underflowed_evidence_count>0
+    # The mean-preserving contamination mixture has valid bounded moments.
+    mean_bound = mu0*(1.0-mu0)
+    v_beta = min(mean_bound, base.uncertainty_standard_deviation**2)
+    v0 = (1.0-influence)*v_beta + influence*mean_bound
+    scale = max(float(prior_positive),float(prior_negative),base.effective_evidence)
+    strength = (base.effective_evidence/scale) / (
+        float(prior_positive)/scale+float(prior_negative)/scale+base.effective_evidence/scale)
+    points = []
+    for horizon in steps:
+        at = origin+horizon
+        if not math.isfinite(at) or (horizon>0 and at<=origin):
+            raise ValueError("forecast time cannot be represented; use appropriate units")
+        if horizon <= forecast_tau:
+            retention = 1.0/(1.0+horizon/forecast_tau)
+        else:
+            ratio = forecast_tau/horizon
+            retention = ratio/(1.0+ratio)
+        if retention <= 0:
+            raise ValueError("forecast retention underflow; use appropriate horizon units")
+        unknown = 1.0-retention
+        mean = retention*mu0 + unknown*.5
+        variance = (retention*v0 + unknown*.25
+                    + retention*unknown*(mu0-.5)**2)
+        sd = math.sqrt(max(0.0,variance))
+        radius = multiplier*sd
+        if not math.isfinite(radius):
+            raise ValueError("forecast envelope exceeds finite range")
+        support, adjusted = None, False
+        if base.estimated:
+            support = retention*strength*(1.0-influence)
+            adjusted = support<=0 or support>=1
+            support = max(math.nextafter(0.0,1.0),min(math.nextafter(1.0,0.0),support))
+        points.append(OutcomeForecastPoint(
+            binding,origin,horizon,at,mean,sd,math.sqrt(mean*(1.0-mean)),
+            max(0.0,mean-radius),min(1.0,mean+radius),multiplier,retention,support,
+            influence,len(known),len(rows)-len(known),base.estimated,adjusted,
+            base.float_endpoint_adjusted,base.underflowed_evidence_count,
+            loo_adjusted,loo_underflow))
+    return tuple(points)
+
+
 __all__ = [
     "BASE_TAU", "TAU_OOC", "QUERY_TYPE_TAU", "MRR_TARGETS", "ConfidenceTracker",
     "GateDecision", "classify_query_type", "confidence_multiplier", "confidence_tau",
     "dynamic_tau", "era_temperature", "era_vote", "evaluate_mrr", "reciprocal_rank",
-    "shape_tau", "top_z_score",
+    "shape_tau", "top_z_score", "OutcomeBinding", "VerifiedOutcome",
+    "OutcomeTrajectoryPoint", "outcome_trajectory", "OutcomeForecastPoint", "outcome_forecast",
 ]

@@ -1,0 +1,33 @@
+{
+  "source_base": "8193a172c79cf0dfc4b66151f47741957e257404 (inspected goodwill/ethical files unchanged by forecast work)",
+  "debt_constructor_allows_negative": -1,
+  "allocator": {
+    "allocations": [
+      {
+        "label": "gratitude_claim",
+        "debt_of_gratitude": 100,
+        "harm_severity_if_unmet": 0,
+        "resource_ask": 0.8,
+        "_score": 100.0,
+        "allocated": 0.8
+      },
+      {
+        "label": "urgent_need",
+        "debt_of_gratitude": 0,
+        "harm_severity_if_unmet": 9,
+        "resource_ask": 0.8,
+        "_score": 9.0,
+        "allocated": 0.09999999999999998
+      }
+    ],
+    "self_capacity_remaining": 0.1,
+    "reserve_floor_respected": true
+  },
+  "repeated_unidentified_goodwill": {
+    "first": 0.7615941559557649,
+    "second": 0.9640275800758169,
+    "observation": "API has no contribution/task receipt ID to distinguish duplicated replay from real new help"
+  },
+  "legacy_rpc_method_exists": false,
+  "limits": "pure synthetic code probes only; not a live allocation, memory write or evidence any user exploited it"
+}

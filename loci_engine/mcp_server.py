@@ -63,17 +63,15 @@ from loci_engine.gpu_governor import (
     route_inference,
 )
 from loci_engine.node_sync_daemon import NodeSyncDaemon
+from loci_engine.sync_rpc import SYNC_TOOLS, SYNC_TOOL_NAMES, canonical_sync_request, dispatch_sync_tool
 
 storage = StorageEngine()
 loop_guard = LoopGuardCircuitBreaker(threshold=3)
-sync_daemon = NodeSyncDaemon()
-
 _sync_daemon = None
 
 def _get_sync_daemon():
     global _sync_daemon
     if _sync_daemon is None:
-        from loci_engine.node_sync_daemon import NodeSyncDaemon
         _sync_daemon = NodeSyncDaemon()
     return _sync_daemon
 
@@ -470,34 +468,8 @@ MCP_TOOLS = [
             "required": ["model"]
         }
     },
-    # --- Node Sync ---
-    {
-        "name": "sync_node_status",
-        "description": "Current sync state: version vector, Merkle root, Glassbox chain head, cumulative delta stats.",
-        "inputSchema": {"type": "object", "properties": {}}
-    },
-    {
-        "name": "sync_anti_entropy",
-        "description": "Full anti-entropy fingerprint: memory item count + Merkle root + Glassbox entry count + chain head.",
-        "inputSchema": {"type": "object", "properties": {}}
-    },
-    {
-        "name": "sync_force",
-        "description": "Force a sync poll -- detect local changes and produce a delta for publishing to peers.",
-        "inputSchema": {"type": "object", "properties": {}}
-    },
-    {
-        "name": "sync_add_peer",
-        "description": "Add a peer node to this node's sync topology at runtime. The peer will receive memory and Glassbox deltas on the next poll cycle.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "host": {"type": "string", "description": "Peer hostname or IP address"},
-                "port": {"type": "integer", "description": "Peer sync port", "default": 5556}
-            },
-            "required": ["host"]
-        }
-    }
+    # --- Node Sync (modern and legacy names) ---
+    *SYNC_TOOLS,
 ]
 
 def handle_rpc_request(req: Dict[str, Any], ledger: NonOffsettingGoodwillLedger) -> Optional[Dict[str, Any]]:
@@ -513,6 +485,9 @@ def handle_rpc_request(req: Dict[str, Any], ledger: NonOffsettingGoodwillLedger)
     if method in ("tools/call", "memory.ingest_fact", "memory.search_lexical", "score_action"):
         action_key = f"tool:{params.get('name')}" if method == "tools/call" else str(method)
         eval_params = params.get("arguments", params)
+        if method == "tools/call" and params.get("name") in SYNC_TOOL_NAMES:
+            canonical_name, eval_params = canonical_sync_request(params["name"], eval_params)
+            action_key = f"tool:{canonical_name}"
         guard_eval = loop_guard.record_and_evaluate(action=action_key, params=eval_params)
         if guard_eval["circuit_tripped"]:
             return {
@@ -556,7 +531,20 @@ def handle_rpc_request(req: Dict[str, Any], ledger: NonOffsettingGoodwillLedger)
         tool_name = params.get("name")
         args = params.get("arguments", {})
 
-        if tool_name == "memory_search_lexical":
+        if tool_name in SYNC_TOOL_NAMES:
+            try:
+                result = dispatch_sync_tool(tool_name, args, _get_sync_daemon())
+            except ValueError as exc:
+                return {
+                    "jsonrpc": "2.0", "id": req_id,
+                    "error": {"code": -32602, "message": str(exc)},
+                }
+            return {
+                "jsonrpc": "2.0", "id": req_id,
+                "result": {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]},
+            }
+
+        elif tool_name == "memory_search_lexical":
             query = args.get("query", "")
             limit = int(args.get("limit", 5))
             records = storage.lexical_search(query=query, limit=limit)
@@ -949,38 +937,6 @@ def handle_rpc_request(req: Dict[str, Any], ledger: NonOffsettingGoodwillLedger)
                 "result": {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]}
             }
 
-        # --- Node Sync handlers ---
-        elif tool_name == "sync_node_status":
-            daemon = _get_sync_daemon()
-            result = daemon.run_once()
-            return {
-                "jsonrpc": "2.0", "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]}
-            }
-
-        elif tool_name == "sync_anti_entropy":
-            daemon = _get_sync_daemon()
-            result = daemon.get_anti_entropy_state()
-            return {
-                "jsonrpc": "2.0", "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]}
-            }
-
-        elif tool_name == "sync_add_peer":
-            daemon = _get_sync_daemon()
-            host = args.get("host", "")
-            port = int(args.get("port", 5556))
-            daemon.add_peer(host, port)
-            result = {
-                "added": True,
-                "peer": f"{host}:{port}",
-                "total_peers": len(daemon._peers),
-            }
-            return {
-                "jsonrpc": "2.0", "id": req_id,
-                "result": {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]}
-            }
-
         return {
             "jsonrpc": "2.0",
             "id": req_id,
@@ -1035,28 +991,6 @@ def handle_rpc_request(req: Dict[str, Any], ledger: NonOffsettingGoodwillLedger)
     elif method == "loop_guard.reset":
         loop_guard.reset()
         return {"jsonrpc": "2.0", "id": req_id, "result": {"status": "reset_successful"}}
-
-    if method == "tools/call":
-        tool_name = params.get("name")
-        args = params.get("arguments", {})
-
-        if tool_name == "sync_status":
-            state = sync_daemon.get_anti_entropy_state()
-            state["stats"] = dict(sync_daemon._stats)
-            return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(state)}]}}
-
-        elif tool_name == "sync_force":
-            result = sync_daemon.run_once()
-            return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps(result)}]}}
-
-        elif tool_name == "sync_peers":
-            action = args.get("action", "list")
-            if action == "add":
-                host = args.get("host")
-                port = int(args.get("port", 5556))
-                if host:
-                    sync_daemon.add_peer(host, port)
-            return {"jsonrpc": "2.0", "id": req_id, "result": {"content": [{"type": "text", "text": json.dumps({"peers": sync_daemon._peers})}]}}
 
     return {
         "jsonrpc": "2.0",

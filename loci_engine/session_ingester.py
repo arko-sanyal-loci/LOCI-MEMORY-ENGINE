@@ -20,22 +20,23 @@ This file closes that gap:
                                        agent's identity (source_actor)
   SessionIngester.recall_for_query() — loads active items, routes through
                                        CardRouter, returns top-K results
-  SessionIngester.heat_decay_tick()  — recomputes stored heat via A1/A2
-                                       so old items don't outrank fresh ones
+  SessionIngester.heat_decay_tick()  — recomputes stored staging heat via A1/A2
+                                       independently of fact correctness
 
 ACTOR MODEL
 -----------
-Every session belongs to a primary actor (the human or agent driving it).
-That identity propagates to every turn written via ingest_turn().  Agents
-sharing a node can each create their own SessionIngester with their own
-actor_id; recall_for_query() can then filter by actor_id so each agent sees
-only its own context, or omit the filter to see the whole shared pool.
+A caller-selected source_actor label propagates to each turn. Namespace and
+source_actor filters distinguish source streams, not authenticated end users.
+This legacy shared-store path must not serve private multi-user recall without
+an external verified identity/consent boundary and canonical scoped migration.
+Omitting filters preserves legacy behavior; it does not confer permission to
+inspect another user's memory.
 
 CARD ARCHETYPE ROUTING
 ----------------------
-  information_extraction   K=5,  heat-descending   "what is X?"
+  information_extraction   K=5,  query relevance   "what is X?"
   knowledge_update         K=3,  newest-first       "what's the latest on X?"
-  multi_session_reasoning  K=10, gradient           "why / how across sessions"
+  multi_session_reasoning  K=10, query relevance           "why / how across sessions"
   temporal_reasoning       K=7,  chronological      "earlier you said…"
 
 author_ids: CLAUDE (implementation), ARKO (architecture direction)
@@ -141,15 +142,20 @@ class SessionIngester:
         source_actor: Optional[str] = None,
         limit: int = 50,
         active_embedding: Optional[List[float]] = None,
+        count_tokens=None,
     ) -> Dict[str, Any]:
         """CARD-mediated recall for the current query.
 
         1. Loads active items from storage (filtered by namespace and/or actor
            when supplied).
         2. Routes them through CardRouter.execute_card_retrieval() — this
-           classifies the query, ranks by effective heat (with lexical relevance
-           boost when no embedding is present), enforces the token budget, and
-           applies archetype-specific ordering.
+           resolves current versions, ranks query relevance before staging
+           heat, and bounds returned context_text (an explicit UTF8 byte
+           guard by default; actual tokens only with count_tokens). The byte
+           guard is four times the requested token cap, not a certified token
+           estimate. token_budget_enforced is false without an exact counter.
+           Consumers must use that context_text to preserve the measured bound.
+           Namespace/actor labels are filters, not authenticated user boundaries.
         3. Returns the full CARD result dict.
 
         Parameters
@@ -172,12 +178,18 @@ class SessionIngester:
             namespace=namespace,
             source_actor=source_actor,
             limit=limit,
+            query=query,
         )
-        return CardRouter.execute_card_retrieval(
+        result = CardRouter.execute_card_retrieval(
             query=query,
             candidates=candidates,
             active_embedding=active_embedding,
+            count_tokens=count_tokens,
         )
+        result["candidate_selection"]="lexical_before_heat"
+        result["candidate_limit"]=limit
+        result["candidate_pool_may_be_incomplete"]=True
+        return result
 
     def heat_decay_tick(
         self,

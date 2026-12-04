@@ -1,0 +1,1026 @@
+[
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "ssh",
+    "cosine": 0.764052727160532,
+    "grade": 2,
+    "mapped_relevance": 0.0838019536026784
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "keys",
+    "cosine": 0.6153678408701558,
+    "grade": 1,
+    "mapped_relevance": 0.07341344812724405
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "scopes",
+    "cosine": 0.5242720680496683,
+    "grade": 0,
+    "mapped_relevance": 0.06764782142044244
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "heat",
+    "cosine": 0.49177859225702436,
+    "grade": 0,
+    "mapped_relevance": 0.06569482549881618
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "revisions",
+    "cosine": 0.46728491331633315,
+    "grade": 0,
+    "mapped_relevance": 0.06425743597250902
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "phone",
+    "cosine": 0.5385377752165841,
+    "grade": 0,
+    "mapped_relevance": 0.0685221524380131
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "local",
+    "cosine": 0.5385987789505959,
+    "grade": 0,
+    "mapped_relevance": 0.06852591368165792
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "compile",
+    "cosine": 0.4199074681701627,
+    "grade": 0,
+    "mapped_relevance": 0.06155993110429035
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "confidence",
+    "cosine": 0.4473923298720961,
+    "grade": 0,
+    "mapped_relevance": 0.06311166720825792
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "agreement",
+    "cosine": 0.45651787242316727,
+    "grade": 0,
+    "mapped_relevance": 0.06363489354020797
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "cycles",
+    "cosine": 0.49969564533836935,
+    "grade": 0,
+    "mapped_relevance": 0.06616578838915994
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "exact",
+    "cosine": 0.4550259199938734,
+    "grade": 0,
+    "mapped_relevance": 0.06354907465070526
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "revoke",
+    "cosine": 0.46050672603577614,
+    "grade": 0,
+    "mapped_relevance": 0.06386486788912189
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "audio",
+    "cosine": 0.46420322816245196,
+    "grade": 0,
+    "mapped_relevance": 0.06407867807595682
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "compression",
+    "cosine": 0.4520896919004639,
+    "grade": 0,
+    "mapped_relevance": 0.06338049430098644
+  },
+  {
+    "query": "tunnel",
+    "partition": "train",
+    "document": "camera",
+    "cosine": 0.4381346731029921,
+    "grade": 0,
+    "mapped_relevance": 0.0625849679387959
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "ssh",
+    "cosine": 0.5097195100878811,
+    "grade": 0,
+    "mapped_relevance": 0.06676657980007478
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "keys",
+    "cosine": 0.5630912079563806,
+    "grade": 0,
+    "mapped_relevance": 0.07005155909948814
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "scopes",
+    "cosine": 0.7134999679516669,
+    "grade": 2,
+    "mapped_relevance": 0.08012806273943965
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "heat",
+    "cosine": 0.5688727258641179,
+    "grade": 0,
+    "mapped_relevance": 0.07041624750571672
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "revisions",
+    "cosine": 0.48121593874600566,
+    "grade": 0,
+    "mapped_relevance": 0.06507133555614242
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "phone",
+    "cosine": 0.45928206286554213,
+    "grade": 0,
+    "mapped_relevance": 0.06379417859653068
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "local",
+    "cosine": 0.541790859194469,
+    "grade": 0,
+    "mapped_relevance": 0.06872299149055355
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "compile",
+    "cosine": 0.41528032475590976,
+    "grade": 0,
+    "mapped_relevance": 0.06130222355425203
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "confidence",
+    "cosine": 0.4988817333097582,
+    "grade": 0,
+    "mapped_relevance": 0.06611722677778571
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "agreement",
+    "cosine": 0.5465765631031676,
+    "grade": 0,
+    "mapped_relevance": 0.06901944267401863
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "cycles",
+    "cosine": 0.5397746557646246,
+    "grade": 0,
+    "mapped_relevance": 0.06859845087821156
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "exact",
+    "cosine": 0.5623182609293592,
+    "grade": 0,
+    "mapped_relevance": 0.07000293545893312
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "revoke",
+    "cosine": 0.646402781948665,
+    "grade": 1,
+    "mapped_relevance": 0.07547897026639182
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "audio",
+    "cosine": 0.5350192729969689,
+    "grade": 0,
+    "mapped_relevance": 0.06830553919765373
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "compression",
+    "cosine": 0.6533477513009609,
+    "grade": 0,
+    "mapped_relevance": 0.07594844318602836
+  },
+  {
+    "query": "isolation",
+    "partition": "train",
+    "document": "camera",
+    "cosine": 0.5638458037541572,
+    "grade": 0,
+    "mapped_relevance": 0.07009905844705203
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "ssh",
+    "cosine": 0.4365889877623861,
+    "grade": 0,
+    "mapped_relevance": 0.06249742927949613
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "keys",
+    "cosine": 0.4765841635418804,
+    "grade": 0,
+    "mapped_relevance": 0.06479967215024753
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "scopes",
+    "cosine": 0.6151679043279298,
+    "grade": 0,
+    "mapped_relevance": 0.07340031166292692
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "heat",
+    "cosine": 0.5400848549498809,
+    "grade": 0,
+    "mapped_relevance": 0.06861759822199644
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "revisions",
+    "cosine": 0.7666667158376738,
+    "grade": 2,
+    "mapped_relevance": 0.08399602614574021
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "phone",
+    "cosine": 0.4538659262960948,
+    "grade": 0,
+    "mapped_relevance": 0.06348242498464594
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "local",
+    "cosine": 0.5113351391333899,
+    "grade": 0,
+    "mapped_relevance": 0.06686388704790694
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "compile",
+    "cosine": 0.4401469431719899,
+    "grade": 0,
+    "mapped_relevance": 0.06269910270853125
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "confidence",
+    "cosine": 0.5121459329284955,
+    "grade": 0,
+    "mapped_relevance": 0.06691276970907747
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "agreement",
+    "cosine": 0.5379305560947948,
+    "grade": 0,
+    "mapped_relevance": 0.0684847241869725
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "cycles",
+    "cosine": 0.47658487018833606,
+    "grade": 0,
+    "mapped_relevance": 0.06479971351593544
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "exact",
+    "cosine": 0.44600102250996526,
+    "grade": 0,
+    "mapped_relevance": 0.06303224790811879
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "revoke",
+    "cosine": 0.6600445849118182,
+    "grade": 0,
+    "mapped_relevance": 0.07640367909999718
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "audio",
+    "cosine": 0.49546289923860276,
+    "grade": 0,
+    "mapped_relevance": 0.06591360545570966
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "compression",
+    "cosine": 0.6945590695685533,
+    "grade": 1,
+    "mapped_relevance": 0.07878981193123212
+  },
+  {
+    "query": "updates",
+    "partition": "train",
+    "document": "camera",
+    "cosine": 0.5292126348957154,
+    "grade": 0,
+    "mapped_relevance": 0.06794944637403404
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "ssh",
+    "cosine": 0.468057407169099,
+    "grade": 0,
+    "mapped_relevance": 0.06430231841688745
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "keys",
+    "cosine": 0.5027535897057541,
+    "grade": 0,
+    "mapped_relevance": 0.06634853524492702
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "scopes",
+    "cosine": 0.4880171498400258,
+    "grade": 0,
+    "mapped_relevance": 0.0654721617302232
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "heat",
+    "cosine": 0.5140844258606062,
+    "grade": 0,
+    "mapped_relevance": 0.06702977571773283
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "revisions",
+    "cosine": 0.5088762052072751,
+    "grade": 0,
+    "mapped_relevance": 0.06671584087764806
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "phone",
+    "cosine": 0.4948644188228827,
+    "grade": 0,
+    "mapped_relevance": 0.0658780207358168
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "local",
+    "cosine": 0.7487369476913636,
+    "grade": 2,
+    "mapped_relevance": 0.08267301772611986
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "compile",
+    "cosine": 0.5139798808688736,
+    "grade": 1,
+    "mapped_relevance": 0.06702346061716048
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "confidence",
+    "cosine": 0.5573323818402551,
+    "grade": 0,
+    "mapped_relevance": 0.06969003893087701
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "agreement",
+    "cosine": 0.5400005247790117,
+    "grade": 0,
+    "mapped_relevance": 0.06861239237094881
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "cycles",
+    "cosine": 0.48467580682229316,
+    "grade": 0,
+    "mapped_relevance": 0.0652749551413516
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "exact",
+    "cosine": 0.4289556051378651,
+    "grade": 0,
+    "mapped_relevance": 0.062066792210433014
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "revoke",
+    "cosine": 0.40213275456447806,
+    "grade": 0,
+    "mapped_relevance": 0.06057546653342331
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "audio",
+    "cosine": 0.4244015545814663,
+    "grade": 0,
+    "mapped_relevance": 0.06181119684098144
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "compression",
+    "cosine": 0.5194140593208868,
+    "grade": 0,
+    "mapped_relevance": 0.06735244791337468
+  },
+  {
+    "query": "offload",
+    "partition": "train",
+    "document": "camera",
+    "cosine": 0.5030679411050583,
+    "grade": 0,
+    "mapped_relevance": 0.06636734786073582
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "ssh",
+    "cosine": 0.4816266111040744,
+    "grade": 0,
+    "mapped_relevance": 0.06509547343353943
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "keys",
+    "cosine": 0.5282970626247012,
+    "grade": 0,
+    "mapped_relevance": 0.06789345610476033
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "scopes",
+    "cosine": 0.6282490928358473,
+    "grade": 0,
+    "mapped_relevance": 0.0742643625466087
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "heat",
+    "cosine": 0.5476493694742237,
+    "grade": 0,
+    "mapped_relevance": 0.069086060100472
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "revisions",
+    "cosine": 0.6920970055316379,
+    "grade": 0,
+    "mapped_relevance": 0.07861736575125823
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "phone",
+    "cosine": 0.49128175552196646,
+    "grade": 0,
+    "mapped_relevance": 0.06566537425954319
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "local",
+    "cosine": 0.5956341727917457,
+    "grade": 0,
+    "mapped_relevance": 0.07212727436696527
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "compile",
+    "cosine": 0.4885479791926207,
+    "grade": 0,
+    "mapped_relevance": 0.0655035423196784
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "confidence",
+    "cosine": 0.7534495107767161,
+    "grade": 2,
+    "mapped_relevance": 0.08301890190195171
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "agreement",
+    "cosine": 0.6675093606561443,
+    "grade": 1,
+    "mapped_relevance": 0.07691406700239721
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "cycles",
+    "cosine": 0.5638621713219576,
+    "grade": 0,
+    "mapped_relevance": 0.07010008906203233
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "exact",
+    "cosine": 0.5338298958295591,
+    "grade": 0,
+    "mapped_relevance": 0.06823245994106963
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "revoke",
+    "cosine": 0.5892340985165955,
+    "grade": 0,
+    "mapped_relevance": 0.07171462160198935
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "audio",
+    "cosine": 0.5382134647870246,
+    "grade": 0,
+    "mapped_relevance": 0.0685021599788234
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "compression",
+    "cosine": 0.6298131795931661,
+    "grade": 0,
+    "mapped_relevance": 0.0743682990525266
+  },
+  {
+    "query": "calibration",
+    "partition": "heldout",
+    "document": "camera",
+    "cosine": 0.5668795650303997,
+    "grade": 0,
+    "mapped_relevance": 0.070290324511926
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "ssh",
+    "cosine": 0.5745806269516416,
+    "grade": 0,
+    "mapped_relevance": 0.07077801295733953
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "keys",
+    "cosine": 0.5288217048418639,
+    "grade": 0,
+    "mapped_relevance": 0.06792553447472714
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "scopes",
+    "cosine": 0.5571882613452127,
+    "grade": 0,
+    "mapped_relevance": 0.06968101369450366
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "heat",
+    "cosine": 0.4896936980115757,
+    "grade": 0,
+    "mapped_relevance": 0.06557132048588815
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "revisions",
+    "cosine": 0.5197913627111187,
+    "grade": 0,
+    "mapped_relevance": 0.06737534554723755
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "phone",
+    "cosine": 0.5134097309024445,
+    "grade": 0,
+    "mapped_relevance": 0.06698903009633576
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "local",
+    "cosine": 0.5290240411267494,
+    "grade": 0,
+    "mapped_relevance": 0.06793790974237375
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "compile",
+    "cosine": 0.41667822519564185,
+    "grade": 0,
+    "mapped_relevance": 0.061379972769631565
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "confidence",
+    "cosine": 0.52599892876395,
+    "grade": 0,
+    "mapped_relevance": 0.06775310601224573
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "agreement",
+    "cosine": 0.537486970342157,
+    "grade": 0,
+    "mapped_relevance": 0.06845739407195235
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "cycles",
+    "cosine": 0.7012583842659078,
+    "grade": 2,
+    "mapped_relevance": 0.079260793094811
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "exact",
+    "cosine": 0.6971277884522815,
+    "grade": 1,
+    "mapped_relevance": 0.07897009700302025
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "revoke",
+    "cosine": 0.5168047204211768,
+    "grade": 0,
+    "mapped_relevance": 0.06719429094303539
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "audio",
+    "cosine": 0.5196144770198492,
+    "grade": 0,
+    "mapped_relevance": 0.06736460988162572
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "compression",
+    "cosine": 0.5057091145424341,
+    "grade": 0,
+    "mapped_relevance": 0.06652560685127487
+  },
+  {
+    "query": "alternation",
+    "partition": "heldout",
+    "document": "camera",
+    "cosine": 0.5232239266246035,
+    "grade": 0,
+    "mapped_relevance": 0.06758399153509874
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "ssh",
+    "cosine": 0.5454929231987361,
+    "grade": 0,
+    "mapped_relevance": 0.06895221290681397
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "keys",
+    "cosine": 0.5587043993206192,
+    "grade": 0,
+    "mapped_relevance": 0.06977601274322205
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "scopes",
+    "cosine": 0.7514845187183558,
+    "grade": 1,
+    "mapped_relevance": 0.08287451928208132
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "heat",
+    "cosine": 0.5936271808687934,
+    "grade": 0,
+    "mapped_relevance": 0.07199763592725954
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "revisions",
+    "cosine": 0.5404936134631558,
+    "grade": 0,
+    "mapped_relevance": 0.06864283679541733
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "phone",
+    "cosine": 0.47789190170551865,
+    "grade": 0,
+    "mapped_relevance": 0.06487626663503614
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "local",
+    "cosine": 0.5655076982706204,
+    "grade": 0,
+    "mapped_relevance": 0.0702037743244403
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "compile",
+    "cosine": 0.47510184171653325,
+    "grade": 0,
+    "mapped_relevance": 0.06471295403703153
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "confidence",
+    "cosine": 0.5509822562787002,
+    "grade": 0,
+    "mapped_relevance": 0.06929340031467517
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "agreement",
+    "cosine": 0.5493341724382077,
+    "grade": 0,
+    "mapped_relevance": 0.06919080047797412
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "cycles",
+    "cosine": 0.5578516905337124,
+    "grade": 0,
+    "mapped_relevance": 0.06972256849141306
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "exact",
+    "cosine": 0.5374968364675952,
+    "grade": 0,
+    "mapped_relevance": 0.06845800183177014
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "revoke",
+    "cosine": 0.7965873192770749,
+    "grade": 2,
+    "mapped_relevance": 0.08624668504268485
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "audio",
+    "cosine": 0.6393675365447488,
+    "grade": 0,
+    "mapped_relevance": 0.0750061133913719
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "compression",
+    "cosine": 0.7348407720329013,
+    "grade": 0,
+    "mapped_relevance": 0.08166071319791196
+  },
+  {
+    "query": "withdrawal",
+    "partition": "heldout",
+    "document": "camera",
+    "cosine": 0.6179664163947384,
+    "grade": 0,
+    "mapped_relevance": 0.07358437978119703
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "ssh",
+    "cosine": 0.5339572429420945,
+    "grade": 0,
+    "mapped_relevance": 0.06824028110255356
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "keys",
+    "cosine": 0.5004354769489717,
+    "grade": 0,
+    "mapped_relevance": 0.06620995878432204
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "scopes",
+    "cosine": 0.6059230667766831,
+    "grade": 0,
+    "mapped_relevance": 0.07279525563402875
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "heat",
+    "cosine": 0.5895769241237467,
+    "grade": 0,
+    "mapped_relevance": 0.07173667038123654
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "revisions",
+    "cosine": 0.5863441089421233,
+    "grade": 1,
+    "mapped_relevance": 0.07152900075227707
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "phone",
+    "cosine": 0.4597526123502585,
+    "grade": 0,
+    "mapped_relevance": 0.06382133074978183
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "local",
+    "cosine": 0.5930340928919496,
+    "grade": 0,
+    "mapped_relevance": 0.0719593675163915
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "compile",
+    "cosine": 0.523579708005574,
+    "grade": 0,
+    "mapped_relevance": 0.06760565170178114
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "confidence",
+    "cosine": 0.5516028830389423,
+    "grade": 0,
+    "mapped_relevance": 0.06933207330754527
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "agreement",
+    "cosine": 0.5385316076451793,
+    "grade": 0,
+    "mapped_relevance": 0.06852177218113735
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "cycles",
+    "cosine": 0.5469372216640795,
+    "grade": 0,
+    "mapped_relevance": 0.06904183163766309
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "exact",
+    "cosine": 0.507694720201535,
+    "grade": 0,
+    "mapped_relevance": 0.06664481496859134
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "revoke",
+    "cosine": 0.5949365632407861,
+    "grade": 0,
+    "mapped_relevance": 0.07208218900008043
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "audio",
+    "cosine": 0.486477696084851,
+    "grade": 0,
+    "mapped_relevance": 0.06538123419205774
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "compression",
+    "cosine": 0.7144434010928563,
+    "grade": 2,
+    "mapped_relevance": 0.08019525972616405
+  },
+  {
+    "query": "shrink",
+    "partition": "heldout",
+    "document": "camera",
+    "cosine": 0.5182742095827524,
+    "grade": 0,
+    "mapped_relevance": 0.06728331702420069
+  }
+]
