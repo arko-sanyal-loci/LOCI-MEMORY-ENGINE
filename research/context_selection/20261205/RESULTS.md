@@ -20,8 +20,8 @@ The earlier four-call microgate is unchanged and was not repeated.
 | Inner JSON/schema failures |0|0|
 | Provider prompt tokens, sum |37,724|23,582|
 | Provider output tokens, sum |5,198|4,600|
-| Generation request wall time, sum |69.529s|61.522s|
-| Median generation request |1.021s|0.962s|
+| Timed generation blocks, sum |69.529s|61.522s|
+| Median timed generation block |1.021s|0.962s|
 | Reported model load duration, sum |0.033s|2.208s|
 
 These token counts are measured, not byte estimates. Four Intel Nomic calls cost
@@ -31,6 +31,11 @@ and generation tokenizers/work differ: do not sum them into a cloud-token saving
 claim or ignore indexing cost. All inference was local. Latency includes unequal
 cold loading/cache conditions despite paired randomized order; no causal speed or
 model-optimality claim follows.
+
+Timed blocks include the HTTP request, subsequent model-residency metadata reads,
+receipt fsync and, for embedding blocks, cosine selection work. They are not pure
+HTTP latency or provider compute time. Provider nanosecond timing fields are
+retained separately in the normalized records; no rerun was used to fix this label.
 
 ## Paired quality and uncertainty
 
@@ -58,8 +63,10 @@ does not enforce exact identifiers or coverage of every requested field.
 
 There are generator errors too. In `synthetic-049`, the correct interval note
 ranks first and survives selection, yet the selected answer substitutes 102 days
-for 26 days from a distractor. In `synthetic-029`, removing a distracting gain note
-helps selection succeed where full context fails. Therefore neither missing
+for 26 days from a distractor. In `synthetic-029`, selected context succeeds while
+full context substitutes a distractor's gain; the selected set excludes that
+distractor. Three notes changed together, so no individual-note causal effect was
+isolated. Therefore neither missing
 evidence nor attention to distracting records alone explains every error.
 
 Independent receipt replay found all 36 cases missing required evidence failed

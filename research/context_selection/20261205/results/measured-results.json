@@ -3534,5 +3534,6 @@
   ],
   "relative_net_accuracy_loss_observed": 0.5,
   "statistical_scope": "Exact binomial bounds only under IID paired draws from this synthetic generator; not real-user calibration or production admission",
+  "timing_definition": "wall_seconds measures HTTP plus subsequent residency metadata/fsync; embedding wall includes cosine selection. Provider timing fields are separate. No rerun.",
   "verified_receipt_count": 541
 }
