@@ -102,7 +102,7 @@ import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import Enum, auto
-from typing import Any, Callable, Optional
+from typing import Callable, Optional
 
 try:
     import requests  # type: ignore
@@ -112,7 +112,7 @@ except ImportError as e:
         "pip install requests --break-system-packages"
     ) from e
 
-from complexity import ComplexityGrader
+from .complexity import ComplexityGrader
 
 
 # ── Enums and constants ───────────────────────────────────────────────────────
