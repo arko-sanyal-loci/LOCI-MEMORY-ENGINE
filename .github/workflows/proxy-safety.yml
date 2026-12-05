@@ -1,0 +1,26 @@
+name: Proxy safety
+on:
+  pull_request:
+    paths:
+      - 'loci_proxy/**'
+      - '.github/workflows/proxy-safety.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'loci_proxy/**'
+      - '.github/workflows/proxy-safety.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-proxy:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -r loci_proxy/requirements.txt
+      - run: python -m unittest discover -s loci_proxy -p 'test_proxy_security.py'
