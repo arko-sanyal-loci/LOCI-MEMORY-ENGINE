@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- Optional `qol_context` planning primitives separate interpretation from action
+  authority, preserve historical meaning during contextual reappraisal, mark
+  bounded shadowboxing as simulation, and report nonvengeance/proxy tradeoffs.
+  Includes synthetic tests, a local exploratory pilot and a human-evaluation
+  protocol. No live classifier, executor, database or service is enabled.
+
 ## [0.3.1] — 2026-12-02
 
 ### Added
