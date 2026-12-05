@@ -241,6 +241,96 @@ class TenantStore:
         finally:
             conn.close()
 
+    def get_record(self, record_id, *, personal_consent=None):
+        """Read one checked current revision, not the record's history.
+
+        Uses the transaction already opened by _connect. Current projection,
+        parent linkage and value hash are checked, but metadata is not proof of
+        authorship/consent and this is not an audit of every historical value.
+        """
+        self._record_id(record_id)
+        conn = self._connect(personal_consent)
+        try:
+            rows = conn.execute(
+                "SELECT l.record_id,l.revision_id,r.record_id,r.revision_id,"
+                "r.parent_id,r.value,r.content_sha256,r.recorded_at,r.provenance,r.rowid,"
+                "p.record_id,p.revision_id,"
+                "(SELECT n.rowid FROM revisions n WHERE n.record_id=q.record_id "
+                "ORDER BY n.rowid DESC LIMIT 1),"
+                "(SELECT n.revision_id FROM revisions n WHERE n.record_id=q.record_id "
+                "AND n.rowid<r.rowid ORDER BY n.rowid DESC LIMIT 1),"
+                "(SELECT n.rowid FROM revisions n WHERE n.record_id=q.record_id "
+                "AND n.rowid<r.rowid ORDER BY n.rowid DESC LIMIT 1) "
+                "FROM (SELECT ? AS record_id) q "
+                "LEFT JOIN latest l ON l.record_id=q.record_id "
+                "LEFT JOIN revisions r ON r.revision_id=l.revision_id "
+                "LEFT JOIN revisions p ON p.revision_id=r.parent_id",
+                (record_id,),
+            ).fetchmany(2)
+            if len(rows) != 1:
+                raise IsolationError('ambiguous current record projection')
+            row = rows[0]
+            projected_record, projected_revision = row[:2]
+            newest, predecessor, predecessor_rowid = row[12:]
+            if projected_record is None and newest is None:
+                conn.commit()
+                return None
+            current = dict(zip(('record_id', 'revision_id', 'parent_id', 'value',
+                                'content_sha256', 'recorded_at', 'provenance'), row[2:9]))
+            revision = current['revision_id']
+            parent = current['parent_id']
+            if (projected_record != record_id or current['record_id'] != record_id
+                    or type(revision) is not str or not re.fullmatch('[0-9a-f]{32}', revision)
+                    or projected_revision != revision or row[9] != newest):
+                raise IsolationError('current record projection linkage is invalid')
+            if ((parent is None) != (predecessor_rowid is None)
+                    or parent != predecessor or (parent is not None and (
+                    type(parent) is not str or not re.fullmatch('[0-9a-f]{32}', parent)
+                    or row[10:12] != (record_id, parent)))):
+                raise IsolationError('current record parent linkage is invalid')
+            value, digest = current['value'], current['content_sha256']
+            try:
+                encoded = value.encode('utf-8') if type(value) is str else None
+            except UnicodeError as exc:
+                raise IsolationError('current record value is invalid UTF-8') from exc
+            if (encoded is None or len(encoded) > 1048576 or type(digest) is not str
+                    or not re.fullmatch('[0-9a-f]{64}', digest)
+                    or hashlib.sha256(encoded).hexdigest() != digest):
+                raise IsolationError('current record content hash is invalid')
+            stamp = current['recorded_at']
+            try:
+                if type(stamp) is not str or not 1 <= len(stamp) <= 128:
+                    raise ValueError('bounded timestamp required')
+                parsed = datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+                if parsed.utcoffset() is None:
+                    raise ValueError('timezone required')
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise IsolationError('current record timestamp is invalid') from exc
+            provenance = current['provenance']
+            try:
+                if type(provenance) is not str or not 1 <= len(provenance.encode('utf-8')) <= 4096:
+                    raise ValueError('bounded provenance required')
+                if provenance != 'application':
+                    def unique(pairs):
+                        result = {}
+                        for key, item in pairs:
+                            if key in result:
+                                raise ValueError('duplicate provenance field')
+                            result[key] = item
+                        return result
+                    metadata = json.loads(provenance, object_pairs_hook=unique)
+                    if (type(metadata) is not dict or set(metadata) != {'source', 'snapshot_sha256'}
+                            or metadata['source'] != 'bound-entries-v1'
+                            or type(metadata['snapshot_sha256']) is not str
+                            or not re.fullmatch('[0-9a-f]{64}', metadata['snapshot_sha256'])):
+                        raise ValueError('unsupported provenance schema')
+            except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
+                raise IsolationError('current record provenance is invalid or unsupported') from exc
+            conn.commit()
+            return current
+        finally:
+            conn.close()
+
     def history(self, record_id, *, personal_consent=None):
         """Authorized history, oldest first; not a revocation bypass."""
         self._record_id(record_id)
