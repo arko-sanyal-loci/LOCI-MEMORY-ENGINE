@@ -76,6 +76,12 @@ SQLite database or bootstrap schema. This is stronger than a path-exists prechec
 existing-only connection admission must check inside the canonical storage path.
 It is not SQLite `immutable=1`, which could ignore live WAL data.
 
+CAL staging's two current-source reads also explicitly use existing-only mode.
+Denied cross-user/workspace/scope references and missing/empty stores cannot
+initialize a new canonical database while attempting to review a proposal.
+Storage failures are surfaced as a generic source-unavailable denial. This does
+not change legacy storage defaults or automatically opt in Arc/other consumers.
+
 Existing canonical reads can still take SQLite locks or create/update legitimate
 journal/WAL/SHM connection metadata. “Read-only” means no record/schema/bootstrap
 or other logical memory write here, **not** zero filesystem metadata effects on an

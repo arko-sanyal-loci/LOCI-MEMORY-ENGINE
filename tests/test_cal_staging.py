@@ -1,12 +1,14 @@
 """Synthetic temporary canonical stores; no live corpus, memory ingestion or models."""
 from dataclasses import replace
 import json
+import sqlite3
 from pathlib import Path
 import tempfile
 import unittest
 
 from loci_engine.cal_staging import CalStagingRouter,Candidate,SourceRef,StagingPermit,Trace,digest,normalized
 from loci_engine.tenant_access import AccessDenied,AccessPolicy,Grant,TenantAccess,VerifiedSession
+from loci_engine.tenant_storage import Identity,TenantStore
 
 
 class CALStagingTests(unittest.TestCase):
@@ -93,7 +95,21 @@ class CALStagingTests(unittest.TestCase):
 
     def test_other_tenant_workspace_scope_cannot_reuse_source_refs(self):
         for token,w,s in (('b','lab','work'),('a','other','work'),('a','lab','personal')):
+            before={str(p.relative_to(self.root)) for p in self.root.rglob('*')}
             with self.subTest(binding=(token,w,s)),self.assertRaises(AccessDenied):self.router.stage(token,w,s,self.candidate)
+            self.assertEqual(before,{str(p.relative_to(self.root)) for p in self.root.rglob('*')})
+
+    def test_missing_or_empty_store_cannot_be_bootstrapped_by_staging(self):
+        store=TenantStore(self.root,Identity('b','lab','work'))
+        store.directory.mkdir(mode=0o700)
+        for state in ('missing_file','zero_byte','empty_sqlite'):
+            if state=='zero_byte':store.path.touch(mode=0o600)
+            elif state=='empty_sqlite':
+                with sqlite3.connect(store.path) as conn:conn.execute('VACUUM')
+            before={p.name:p.read_bytes() for p in store.directory.iterdir()}
+            with self.subTest(state=state),self.assertRaises(AccessDenied):
+                self.router.stage('b','lab','work',self.candidate)
+            self.assertEqual(before,{p.name:p.read_bytes() for p in store.directory.iterdir()})
 
     def test_revoked_get_or_stage_permit_denies(self):
         self.revoked=True
