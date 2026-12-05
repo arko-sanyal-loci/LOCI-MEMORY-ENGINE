@@ -3,7 +3,7 @@
 Follow-up to EnginePR41 head6149a30e: the original local diagnostic responses used
 inconsistent contact schemas. This optional source module standardizes **literal
 quote proposals** instead of coercing those responses into contact/fact records.
-No live model, provider, schema-constrained inference or private stream was used.
+The initial guard stage used no live model or private stream. A subsequent single fictional local-provider compatibility check is recorded separately in research/stream_schema_provider/20261205/REPORT.md.
 
 `quote_output_schema(operator_fields, trusted_plan)` produces an optional local
 provider JSON grammar. Every field is required and maps to0–3 quote references.
