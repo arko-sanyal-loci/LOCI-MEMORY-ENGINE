@@ -13,6 +13,7 @@ import math
 import re
 import time
 
+from .repair_duty import RepairReview
 from .tenant_access import AccessDenied, AccessPolicy, Grant, TenantAccess, VerifiedSession
 
 
@@ -156,12 +157,14 @@ The additional reflect grant is required alongside get/put. A separate exact
 ReflectionPermit is mandatory when attaching outcome evidence. No role/admin
 shortcut, owner field, list-all API, model execution or automatic knowledge write.
 """
-    def __init__(self, access, *, verify_outcome, authorize_outcome):
+    def __init__(self, access, *, verify_outcome, authorize_outcome, review_repair=None):
         if (type(access) is not TenantAccess or not callable(verify_outcome)
-                or not callable(authorize_outcome)):
+                or not callable(authorize_outcome)
+                or review_repair is not None and not callable(review_repair)):
             raise TypeError('TenantAccess and trusted outcome/permit verifiers required')
         self.access = access
         self.verify_outcome, self.authorize_outcome = verify_outcome, authorize_outcome
+        self.review_repair = review_repair
 
     def _bound(self, credential, workspace, scope):
         # Explicitly pin issuer/sub, not merely an alias to the same principal.
@@ -257,6 +260,32 @@ shortcut, owner field, list-all API, model execution or automatic knowledge writ
         row, data = result
         return {'record_id': rid, 'revision_id': row['revision_id'], 'candidate': data,
                 'historical_evidence_only': True, 'production_admission': False}
+
+    def assess_repair(self, credential, workspace, scope, rid):
+        """Advisory on a scoped current attempt; never closes a record or executes repair.
+
+        A trusted server supplies the review, bound to the exact identity, record
+        and revision. The caller must not substitute a model or unchecked payload.
+        Recheck reflection access and revision after the lookup before returning.
+        """
+        if self.review_repair is None:
+            raise EvidenceDenied('repair review is not configured')
+        bound, identity, session_binding = self._bound(credential, workspace, scope)
+        result = self._read(bound, identity, session_binding, credential, rid)
+        if result is None:
+            raise EvidenceDenied('current reflection required')
+        row, _ = result
+        review = self.review_repair(identity, session_binding, rid, row['revision_id'])
+        if type(review) is not RepairReview:
+            raise EvidenceDenied('current bound repair review required')
+        current = self._read(bound, identity, session_binding, credential, rid)
+        self._admit(bound, identity, credential)
+        if (current is None or current[0]['revision_id'] != row['revision_id']
+                or bound.authorized_identity(credential, workspace, scope, 'get') != identity):
+            raise EvidenceDenied('current repair reflection changed')
+        return {'record_id': rid, 'revision_id': row['revision_id'],
+                'owner': review.owner, 'next_step': review.next_step.value,
+                'advisory_only': True, 'execution_authorized': False}
 
     def attach_outcome(self, credential, workspace, scope, rid, *, expected_parent, receipt):
         envelope = _snapshot(receipt)

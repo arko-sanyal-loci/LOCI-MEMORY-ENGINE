@@ -1,5 +1,6 @@
 import copy
 from dataclasses import replace
+from datetime import date
 import hashlib
 import hmac
 import json
@@ -9,6 +10,7 @@ import unittest
 
 from loci_engine.tenant_access import TenantAccess, VerifiedSession, AccessPolicy, Grant, AccessDenied
 from loci_engine.tenant_storage import IsolationError
+from loci_engine.repair_duty import Observation, RepairReview
 from loci_engine.scoped_reflection import (
     ScopedReflection, HMACOutcomeVerifier, ReflectionPermit, EvidenceDenied,
     canonical, digest, record_id,
@@ -96,6 +98,45 @@ class ScopedReflectionTests(unittest.TestCase):
 
     def history(self, entry):
         return self.access.history('alice', 'lab', 'work', entry['record_id'])
+
+    def test_repair_review_requires_current_scoped_candidate_and_is_read_only(self):
+        entry = self.create()
+        rid = entry['record_id']
+        with self.assertRaises(EvidenceDenied):
+            self.adapter.assess_repair('alice', 'lab', 'work', rid)
+        calls = []
+        day = date(2026, 12, 5)
+        review = RepairReview('arc-fixture', 'substantiated', False, 'unknown',
+                              (Observation('physiological', 'care_visits', 'visits',
+                                           'unknown', day, day, None, None),))
+
+        def lookup(identity, binding, record, revision):
+            calls.append((identity.principal, binding, record, revision))
+            return review
+
+        adapter = ScopedReflection(self.access, verify_outcome=self.verifier,
+                                   authorize_outcome=self.permit, review_repair=lookup)
+        decision = adapter.assess_repair('alice', 'lab', 'work', rid)
+        self.assertEqual(calls, [('alice', ('issuer', 'alice-sub'), rid, entry['revision_id'])])
+        self.assertEqual(decision['next_step'], 'ask_for_repair_preferences_and_consent')
+        self.assertFalse(decision['execution_authorized'])
+        self.assertEqual(len(self.history(entry)), 1)
+        for args in (('bob', 'lab', 'work'), ('alice', 'other', 'work'),
+                     ('alice', 'lab', 'personal')):
+            with self.subTest(args=args), self.assertRaises(EvidenceDenied):
+                adapter.assess_repair(*args, rid)
+        self.assertEqual(len(calls), 1)
+
+        def revoke(*_):
+            k = ('alice-sub', 'lab')
+            self.rules[k] = replace(self.rules[k], grants=tuple(
+                g for g in self.rules[k].grants if g.operation != 'reflect'))
+            return review
+
+        revoked = ScopedReflection(self.access, verify_outcome=self.verifier,
+                                   authorize_outcome=self.permit, review_repair=revoke)
+        with self.assertRaises(AccessDenied):
+            revoked.assess_repair('alice', 'lab', 'work', rid)
 
     def test_candidate_and_attestation_are_one_revision_not_facts(self):
         entry = self.create()

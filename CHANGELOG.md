@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- Opt-in scoped repair assessment with evidence-linked impact observations and
+  consent-led verification. It does not diagnose, calculate a total harm score,
+  persist health records, or execute repair.
+
 ## [0.3.1] — 2026-12-02
 
 ### Added
