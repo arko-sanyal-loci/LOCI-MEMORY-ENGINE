@@ -1,0 +1,43 @@
+{
+  "baseline": {
+    "n": 8,
+    "verified": 8,
+    "raw": 0,
+    "normalized_correct": {
+      "no-retrieval": 2,
+      "curated": 0
+    },
+    "overlap": 4,
+    "lanes": {
+      "intel": [
+        4,
+        3.3899999999999997,
+        98.02000000000001
+      ],
+      "nvidia": [
+        4,
+        3.6075,
+        82.985
+      ]
+    }
+  },
+  "holdout": [
+    [
+      "control",
+      8,
+      8,
+      2,
+      2,
+      0
+    ],
+    [
+      "grammar",
+      8,
+      8,
+      8,
+      8,
+      0
+    ]
+  ],
+  "cache_root_cause_reproduced": true
+}

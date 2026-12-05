@@ -1,0 +1,19 @@
+--- a/run_local.py
++++ b/run_local.py
+@@ -55,6 +55,7 @@
+ def main():
+     os.umask(0o077)
+     parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--choice-grammar", action="store_true")
+     parser.add_argument("--lane", required=True, choices=LANES)
+     parser.add_argument("--scope", required=True, choices=("work", "personal"))
+     parser.add_argument("--prompt-file", required=True, type=Path)
+@@ -95,6 +96,8 @@
+             command = [str(binary), "--offline", "--verbose", "-m", str(model), "-dev", device,
+                        "-ngl", "99", "-c", "2048", "-n", str(args.max_tokens), "-t", "4",
+                        "-f", str(prompt_path), "--no-display-prompt", "--no-conversation", "--temp", "0", "--seed", "42"]
++            if args.choice_grammar:
++                command.extend(["--grammar", 'root ::= "A" | "B" | "C"'])
+             start = time.monotonic()
+             with (temp / "output").open("w") as out, (temp / "runtime").open("w") as err:
+                 result = subprocess.run(command, env=env, stdout=out, stderr=err, timeout=120)
