@@ -1,10 +1,14 @@
 {
-  "state": "blocked-before-inference",
-  "recorded_at": "2026-12-04T19:53:38.955559+00:00",
-  "attempted_calls": 0,
-  "completed_calls": 0,
+  "state": "interrupted-awaiting-receipts-and-read-only-host-diagnosis",
+  "recorded_at": "2026-12-04T23:58:51.325279+00:00",
+  "generation_starts_observed": 4,
+  "completion_messages_observed": 3,
+  "fourth_completion": "unknown",
   "protocol_sha256": "696aed8604c8ad14ca184ebc726328905b5987843a528bca791de399bd285166",
-  "reason": "Workstation reverse SSH forwarding port was refused before the remote run directory could be created. No worker was copied or executed.",
+  "worker_sha256": "eea34aa712d422d5d996e395fe4a5bd3376ea2b30a8ba5c77abc933ef66edd60",
+  "reason": "Connection dropped after fourth start; user reports workstation restart or power-off. Source receipts not yet retrieved.",
   "production_admission": false,
-  "accuracy_loss_estimated": false
+  "accuracy_loss_estimated": false,
+  "raw_receipts_retrieved": false,
+  "retries": 0
 }

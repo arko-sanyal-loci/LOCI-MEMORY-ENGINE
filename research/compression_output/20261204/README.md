@@ -1,9 +1,12 @@
 # Synthetic compression-output microgate — 4 December 2026
 
-**Status: blocked before inference. Zero new model calls ran.** The reverse SSH
-forward disconnected before a remote worker directory could be created; no GPU
-results exist for this protocol yet. See `status.json` and the filtered metadata
-in `preflight-public.json`.
+**Status: interrupted; hardware incident reported.** The frozen worker ran once
+following reconnection. Four generation starts and three completion messages were
+observed before SSH disconnected; the fourth outcome is unknown. The user reports
+that the workstation restarted or powered off. No raw result/telemetry files have
+yet been recovered and no further inference is being run. See `RESULTS.md`,
+`status.json` and `results/stream-observations.json`. The earlier blocked checkpoint
+remains in Git history.
 
 This is a four-call exploratory diagnostic, not a production profile, an estimate
 of compression accuracy loss, or a benchmark of LOCI heat-tier recall. Two new
