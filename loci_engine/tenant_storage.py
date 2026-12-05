@@ -66,13 +66,17 @@ def _safe_ancestors(path):
             raise IsolationError('directory path contains a link or non-directory')
 
 
-def _directory(path):
+def _directory(path, *, create=True):
     _safe_ancestors(path)
+    if create:
+        try:
+            path.mkdir(mode=0o700)
+        except FileExistsError:
+            pass
     try:
-        path.mkdir(mode=0o700)
-    except FileExistsError:
-        pass
-    info = path.lstat()
+        info = path.lstat()
+    except FileNotFoundError as exc:
+        raise IsolationError('existing storage directory required') from exc
     if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
         raise IsolationError('storage directory must be owned by service UID with mode 0700')
 
@@ -104,26 +108,33 @@ class TenantStore:
         self.directory = self.root / identity.key
         self.path = self.directory / 'records.sqlite'
 
-    def _connect(self, personal_consent, *, migrate=False):
+    def _connect(self, personal_consent, *, migrate=False, existing_only=False):
+        if type(existing_only) is not bool or (existing_only and migrate):
+            raise IsolationError('existing-only reads cannot initialize or migrate storage')
         if personal_consent is not None and type(personal_consent) is not bool:
             raise IsolationError('consent must be explicit boolean or omitted')
         if self.identity.scope == 'personal' and personal_consent is not True:
             raise IsolationError('fresh personal-scope consent required for each operation')
-        _directory(self.root)
-        _directory(self.directory)
-        _check_file(self.path, create=True)
+        _directory(self.root, create=not existing_only)
+        _directory(self.directory, create=not existing_only)
+        _check_file(self.path, create=not existing_only)
         for suffix in ('-journal', '-wal', '-shm'):
             sidecar = Path(str(self.path) + suffix)
             if os.path.lexists(sidecar):
                 _check_file(sidecar)
-        conn = sqlite3.connect(str(self.path), timeout=5)
+        # mode=ro refuses missing files even if removed after the filesystem
+        # checks. Do not use immutable=1: current committed WAL must remain visible.
+        conn = (sqlite3.connect(self.path.as_uri() + '?mode=ro', uri=True, timeout=5)
+                if existing_only else sqlite3.connect(str(self.path), timeout=5))
         try:
             conn.execute('PRAGMA trusted_schema=OFF')
-            conn.execute('BEGIN IMMEDIATE')
+            conn.execute('BEGIN' if existing_only else 'BEGIN IMMEDIATE')
             tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if tables and 'owner_binding' not in tables:
                 raise IsolationError('existing unbound database refused; no implicit migration')
             if not tables:
+                if existing_only:
+                    raise IsolationError('existing initialized canonical storage required')
                 conn.execute('CREATE TABLE owner_binding (singleton INTEGER PRIMARY KEY CHECK(singleton=1), identity TEXT NOT NULL)')
                 conn.execute('INSERT INTO owner_binding VALUES (1, ?)', (self.identity.binding,))
                 self._create_history(conn)
@@ -143,7 +154,8 @@ class TenantStore:
             required = {'revisions_no_update','revisions_no_delete','revisions_no_replace'}
             if not required <= {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}:
                 raise IsolationError('history protections missing')
-            # Keep the write lock through the caller operation, including parent checks.
+            # Existing-only reads keep a read snapshot; legacy/write operations
+            # retain their write lock through parent checks and the operation.
             return conn
         except BaseException:
             conn.rollback()
@@ -241,15 +253,18 @@ class TenantStore:
         finally:
             conn.close()
 
-    def get_record(self, record_id, *, personal_consent=None):
+    def get_record(self, record_id, *, personal_consent=None, existing_only=False):
         """Read one checked current revision, not the record's history.
 
         Uses the transaction already opened by _connect. Current projection,
         parent linkage and value hash are checked, but metadata is not proof of
         authorship/consent and this is not an audit of every historical value.
+        existing_only=True requires an already initialized store and opens it
+        read-only; it never creates directories, the database or its schema.
+        SQLite may still use WAL/SHM bookkeeping; this is not immutable-file I/O.
         """
         self._record_id(record_id)
-        conn = self._connect(personal_consent)
+        conn = self._connect(personal_consent, existing_only=existing_only)
         try:
             rows = conn.execute(
                 "SELECT l.record_id,l.revision_id,r.record_id,r.revision_id,"

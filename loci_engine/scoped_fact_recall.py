@@ -102,16 +102,21 @@ class ScopedFactRecall:
     declared reference is metadata, not independent tokenizer verification.
     This budgets only this bundle, not the entire chat template/output reserve.
     No policy/key provisioning, writes, history access, cached values or fallback.
+    existing_only=True refuses missing/uninitialized stores using read-only SQLite.
+    The default retains the historical store-initialization path for old callers.
     """
-    def __init__(self, access, *, count_tokens, tokenizer_ref, max_tokens, max_notes=16):
+    def __init__(self, access, *, count_tokens, tokenizer_ref, max_tokens, max_notes=16, existing_only=False):
         if type(access) is not TenantAccess or not callable(count_tokens) or not _label(tokenizer_ref):
             raise TypeError('TenantAccess and trusted tokenizer with reference required')
         if type(max_tokens) is not int or not 1 <= max_tokens <= 65536:
             raise ValueError('bounded positive token allocation required')
         if type(max_notes) is not int or not 1 <= max_notes <= 16:
             raise ValueError('bounded note allocation required')
+        if type(existing_only) is not bool:
+            raise ValueError('explicit existing-only mode required')
         self.access, self.count_tokens, self.tokenizer_ref = access, count_tokens, tokenizer_ref
         self.max_tokens, self.max_notes = max_tokens, max_notes
+        self.existing_only = existing_only
 
     def read(self, credential, workspace, scope, entity_id, attributes):
         if (not _label(entity_id) or type(attributes) not in (tuple, list)
@@ -121,6 +126,7 @@ class ScopedFactRecall:
         attributes = tuple(attributes)  # Freeze before any trusted callback.
         max_notes, max_tokens = self.max_notes, self.max_tokens
         count_tokens, tokenizer_ref = self.count_tokens, self.tokenizer_ref
+        existing_only = self.existing_only
         try:
             session = self.access.verify(credential)
         except Exception as exc:
@@ -141,7 +147,7 @@ class ScopedFactRecall:
         references, notes, unavailable = {}, [], []
         for attribute in attributes:
             rid = fact_record_id(entity_id, attribute)
-            row = bound.get_record(credential, workspace, scope, rid, expected_identity=identity)
+            row = bound.get_record(credential, workspace, scope, rid, expected_identity=identity, existing_only=existing_only)
             value = _decode(row, entity_id, attribute)
             references[attribute] = _reference(row)
             if value is None or value['state'] != 'asserted':
@@ -167,7 +173,7 @@ class ScopedFactRecall:
         # its current revision is missing, conflicted, malformed or over budget.
         for attribute in attributes:
             row = bound.get_record(credential, workspace, scope,
-                                   fact_record_id(entity_id, attribute), expected_identity=identity)
+                                   fact_record_id(entity_id, attribute), expected_identity=identity, existing_only=existing_only)
             _decode(row, entity_id, attribute)
             if _reference(row) != references[attribute]:
                 raise FactRecallDenied('current fact changed during preparation')

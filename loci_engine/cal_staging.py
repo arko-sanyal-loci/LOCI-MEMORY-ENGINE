@@ -9,8 +9,10 @@ import hashlib
 import json
 import math
 import re
+import sqlite3
 
 from .tenant_access import AccessDenied,AccessPolicy,TenantAccess,VerifiedSession
+from .tenant_storage import IsolationError
 
 KINDS=('source_quote','procedural_hypothesis','causal_hypothesis','causal_assertion',
        'speculative_reflection','attributed_emotion_quote','emotional_interpretation',
@@ -177,6 +179,12 @@ class CalStagingRouter:
             return p
         bound=TenantAccess(self.access.root,verify=verify,policy=policy,clock=self.access.clock)
         identity=bound.authorized_identity(credential,workspace,scope,'get')
+        def current_source(ref):
+            try:
+                return bound.get_record(credential,workspace,scope,ref.record_id,
+                                        expected_identity=identity,existing_only=True)
+            except (IsolationError,sqlite3.Error):
+                raise AccessDenied('existing current source unavailable') from None
         purpose='cal_attributed_quote_review' if candidate.kind=='attributed_emotion_quote' else 'cal_staging_review'
         checksum=candidate_digest(candidate,history)
         def admit():
@@ -197,7 +205,7 @@ class CalStagingRouter:
         if not excluded:
             if not candidate.sources:raise ValueError('exact source citations required')
             for ref in candidate.sources:
-                row=bound.get_record(credential,workspace,scope,ref.record_id,expected_identity=identity)
+                row=current_source(ref)
                 if row is None or row['revision_id']!=ref.revision_id or row['content_sha256']!=ref.content_sha256:raise AccessDenied('source missing, changed or stale')
                 if candidate.kind=='attributed_emotion_quote':
                     value=json.loads(row['value'],object_pairs_hook=strict_object)
@@ -214,7 +222,7 @@ class CalStagingRouter:
         current=admit()
         if current!=permit:raise AccessDenied('stage permit changed')
         for ref,row in zip(candidate.sources,rows):
-            latest=bound.get_record(credential,workspace,scope,ref.record_id,expected_identity=identity)
+            latest=current_source(ref)
             if latest is None or any(latest[k]!=row[k] for k in ('revision_id','content_sha256','value')):raise AccessDenied('source changed during staging')
         if admit()!=permit:raise AccessDenied('stage permit changed')
         if bound.authorized_identity(credential,workspace,scope,'get')!=identity:raise AccessDenied('identity changed')
