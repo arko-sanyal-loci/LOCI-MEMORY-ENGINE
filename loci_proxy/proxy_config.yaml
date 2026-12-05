@@ -1,0 +1,32 @@
+# LOCI GPU Proxy — configuration
+# Edit this file, then restart proxy.py
+
+# ── Backends ────────────────────────────────────────────────────────────────
+# Ollama handles the RTX 5060 Ti (CUDA). Default port 11434.
+ollama_url: "http://localhost:11434"
+
+# IPEX-LLM handles the Arc Pro B70 (XPU). Start it on 8001 (see SETUP.md).
+ipex_url: "http://localhost:8001"
+
+# ── Authentication ───────────────────────────────────────────────────────────
+# All agents must send:  Authorization: Bearer <api_key>
+# Set LOCI_API_KEY in the process environment (takes precedence over this file).
+# An empty key fails closed: inference endpoints return 503, including on LAN.
+api_key: "CHANGE_ME_BEFORE_RUNNING"
+
+# ── Model routing ────────────────────────────────────────────────────────────
+# Maps model name → backend ("ollama" or "ipex").
+# Any model not listed here falls back to "ollama".
+model_routes:
+  # --- RTX 5060 Ti (Ollama / CUDA) ---
+  "qwen2.5-coder:14b":          ollama
+  "qwen2.5-coder:14b-q4_k_m":   ollama
+  "nomic-embed-text":            ollama
+  "llama3.2:3b":                 ollama
+  "phi4:14b":                    ollama
+
+  # --- Arc Pro B70 (IPEX-LLM / XPU) ---
+  "qwen2.5-coder:32b":          ipex
+  "qwen2.5-coder:32b-q4_k_m":   ipex
+  "deepseek-coder-v2:16b":       ipex
+  "mistral-large:32b":           ipex

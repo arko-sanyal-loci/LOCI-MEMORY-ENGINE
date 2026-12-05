@@ -130,6 +130,24 @@ an instruction, permission, hidden reasoning trace or independently measured fac
 A future model consumer needs separately authorized disclosure and appropriate
 prompt boundaries; this module deliberately provides no inference callback.
 
+## Canonical review-branch reconciliation
+
+The PR merge check exposed two unused imports from the new main-side broker and
+complexity modules, although the scoped branch's own tests passed. Main was pinned
+at97b73e1f93ce2a1b8c762855195ea9d92d9b700a. The canonical review candidate
+reconciles the already-tested proxy/package repairs from PR31 at
+78f8cae2327d7560eee04d6e75e47dce77f67cc8 with the scoped reflection candidate.
+Source ancestry is retained; this is a review-branch integration, not a merge into
+main or a service rollout. The main-side legacy ThoughtSpectrum/Broker modules
+remain unscoped libraries and must not be enabled for private multi-user memory.
+
+The combined source again passes961 engine tests/69 subtests (eight cloud Ollama
+skips), eight mocked proxy tests and72 Arc compatibility tests. Its combined engine
+manifest is9516cbcd7aa8e05813d9eb8b36dbedd60a8fc9f0aea631cbf5df4250230b25af.
+The reflection source and targeted test hashes above are unchanged; the workstation
+CPU validation therefore covers those exact files. Original failed PR checks and
+all source branches/commits remain retained. No model or production call occurred.
+
 ## Sources checked
 
 Reviewed 5 December 2026; design implications above are this implementation's
