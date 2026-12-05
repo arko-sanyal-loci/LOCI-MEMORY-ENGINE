@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased] — Path Broker review
+
+- Added a review-only local broker with physically scoped lanes, bounded
+  admission, verification-gated dependencies, and fail-closed completion.
+- Added reproducible synthetic pilot receipts and a speculative decoding
+  evidence gate. No speculative or production backend has been enabled.
+
 ## [0.3.1] — 2026-12-02
 
 ### Added
