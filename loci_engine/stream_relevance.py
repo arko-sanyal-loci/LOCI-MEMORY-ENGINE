@@ -13,7 +13,7 @@ import time
 
 from .card_router import CardRouter
 from .heat import tier
-from .semantic_relevance import cosine_similarity, lexical_overlap
+from .semantic_relevance import normalized_embedding, lexical_overlap
 from .tenant_storage import Identity
 
 CATEGORIES=('qol','memory','contacts','work','documents')
@@ -153,12 +153,18 @@ def plan_recall(query, points, *, requested_categories=(), mode='semantic', quer
         if type(category_vectors) is not dict or set(category_vectors)!=set(CATEGORIES):raise ValueError('complete category anchors required')
         for vector in [query_vector,*point_vectors.values(),*category_vectors.values()]:
             if type(vector) not in (list,tuple) or len(vector)!=space['dimensions']:raise ValueError('dimension mismatch')
-            cosine_similarity(vector,vector)
+        # Validate and normalize once per request. Nothing survives this call;
+        # there is no cross-tenant cache, model-index mixing or new stored state.
+        prepared_query=normalized_embedding(query_vector)
+        prepared_points={key:normalized_embedding(v) for key,v in point_vectors.items()}
+        prepared_categories={key:normalized_embedding(v) for key,v in category_vectors.items()}
+        def similarity(a,b):
+            return max(-1.0,min(1.0,math.fsum(x*y for x,y in zip(a,b))))
     ranked=[]
     for p in points:
         if mode=='semantic':
-            score=cosine_similarity(query_vector,point_vectors[p['id']])
-            cats={c:cosine_similarity(point_vectors[p['id']],category_vectors[c]) for c in CATEGORIES}
+            score=similarity(prepared_query,prepared_points[p['id']])
+            cats={c:similarity(prepared_points[p['id']],prepared_categories[c]) for c in CATEGORIES}
         else:
             score=lexical_overlap(query,p['text'])
             cats={c:lexical_overlap(c,p['text']) for c in CATEGORIES}

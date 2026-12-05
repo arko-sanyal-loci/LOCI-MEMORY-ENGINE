@@ -114,3 +114,11 @@ QOL context; preserve the raw sources, evaluate per-category MRR/recall/precisio
 selective accuracy/coverage, calibrated abstention and equal-cost latency. Only
 then test alternative depths and cached vector normalization on a separate tuning
 partition. Keep any learned parameters outside the final test partition.
+
+## Subsequent performance-only stage
+
+The original source hashes and measurements above refer to PR41 commit402b808b,
+before request-local vector preparation. Historical source files are retained in
+`research/stream_vector_preparation/20261205/baseline_*.py` and Git. The subsequent
+matched measurement and exact-output checks are separate evidence, documented in
+that directory; original model calls, vectors, thresholds and scores are unchanged.
