@@ -112,7 +112,7 @@ except ImportError as e:
         "pip install requests --break-system-packages"
     ) from e
 
-from complexity import ComplexityGrader
+from .complexity import ComplexityGrader
 
 
 # ── Enums and constants ───────────────────────────────────────────────────────
